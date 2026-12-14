@@ -67,7 +67,7 @@ How the AI's quality is measured (item selection, the report lead, the repair ag
 The demo needs only Python 3: no Chrome, no logins, no site. It builds the report and the dashboard from three weeks of synthetic runs. Every price is made up.
 
 ```
-git clone <this repo> && cd check-price-index
+git clone https://github.com/hungrykiki/check-price-index && cd check-price-index
 python3 .claude/skills/check-price-index/scripts/tools/demo.py
 open demo/output/dashboard.html        # Windows: start, Linux: xdg-open
 ```

@@ -13,3 +13,6 @@ dashboard.html
 # Python and macOS clutter
 __pycache__/
 .DS_Store
+
+# Demo output (rebuilt by scripts/tools/demo.py)
+demo/output/

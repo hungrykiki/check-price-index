@@ -1,0 +1,32 @@
+{
+  "run_date": "2026-12-13",
+  "rows": 26,
+  "sites": {
+    "Sayurbox": {
+      "ok": 9,
+      "failed": 0,
+      "disagreements": 0,
+      "seconds": 0,
+      "location_text": "demo address (synthetic)",
+      "location_ok": true
+    },
+    "Segari": {
+      "ok": 9,
+      "failed": 0,
+      "disagreements": 0,
+      "seconds": 0,
+      "location_text": "demo address (synthetic)",
+      "location_ok": true
+    },
+    "Astro": {
+      "ok": 8,
+      "failed": 0,
+      "disagreements": 0,
+      "seconds": 0,
+      "location_text": "demo address (synthetic)",
+      "location_ok": true
+    }
+  },
+  "failures": [],
+  "warnings": []
+}

@@ -342,6 +342,10 @@ const kwsOf = c => kws.filter(k => DATA.kvi[k].category === c);
 const groupOf = k => DATA.kvi[k].group || DATA.kvi[k].category;
 const groupsOf = c => [...new Set(kwsOf(c).map(groupOf))];
 const hasGroups = c => groupsOf(c).some(g => g !== c);   // the CDT group level shows only where it adds something
+// Whether a group gets its own row, from the sizes of its department's groups. Where any group holds 2 or more KVIs,
+// every group gets a row, so a group of one KVI lines up with the others instead of sitting loose under the department;
+// a group named after its only KVI ("Telur" > telur) gets none, as it would repeat it. Elsewhere KVIs sit under the department.
+const showGroupRow = (sizes, g, gk) => sizes.some(n => n > 1) && (gk.length > 1 || g.toLowerCase() !== gk[0].toLowerCase());
 const dayLabel = d => d.label || `${+d.date.slice(8)} ${MONTHS[+d.date.slice(5, 7) - 1]}`;
 const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -535,8 +539,8 @@ function buildRows() {
           note: d => rollNote(d, kwsOf(c)) });
     for (const g of groupsOf(c)) {                         // each group row, then its KVIs under it
       const gk = kwsOf(c).filter(k => groupOf(k) === g);   // in kvi_list.md order: most important to the basket first
-      const gd = hasGroups(c) && gk.length > 1 ? 1 : 0;    // a group of one KVI would repeat it: the KVI sits right under the department
-      if (gd) add({ id: `g:${c}|${g}`, parent: "c:" + c, depth: 1, cls: "grp", ks: gk, label: `${esc(g)}<small>${gk.length} KVIs</small>`,
+      const gd = hasGroups(c) && showGroupRow(groupsOf(c).map(x => kwsOf(c).filter(k => groupOf(k) === x).length), g, gk) ? 1 : 0;
+      if (gd) add({ id: `g:${c}|${g}`, parent: "c:" + c, depth: 1, cls: "grp", ks: gk, label: `${esc(g)}<small>${gk.length} KVI${gk.length > 1 ? "s" : ""}</small>`,
             values: days.map(d => avg(gk.map(k => idx(K(d, k))))), hasKids: true,
             cellTip: days.map(d => `Average of ${gk.filter(k => idx(K(d, k)) != null).length} of ${gk.length} KVIs with an index: ${gk.map(esc).join(", ")}`) });
       for (const k of gk) {

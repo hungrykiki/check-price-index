@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Write the synthetic demo runs in demo/runs/: 14 daily runs (1 to 14 Dec 2026), 8 KVIs, Sayurbox, Segari and Astro.
+"""Write the synthetic demo runs in demo/runs/: 21 daily runs, three full weeks (Monday 23 Nov to Sunday 13 Dec 2026),
+9 KVIs, Sayurbox, Segari and Astro.
 
 Every price, item name and link is made up. The prices sit in a plausible range for Indonesian grocery apps, so the
 report and dashboard look like a real run, but no site was read. Item names end in "(demo)" and links point to
@@ -21,8 +22,8 @@ sys.path.insert(0, str(DEMO_DIR.parent / ".claude" / "skills" / "check-price-ind
 from lib.schema import EXTRACT_COLUMNS, run_file, save, write_csv  # noqa: E402
 
 RUNS = DEMO_DIR / "runs"
-FIRST_DAY = datetime.date(2026, 12, 1)
-DAYS = 14
+FIRST_DAY = datetime.date(2026, 11, 23)       # a Monday: the period is three full ISO weeks
+DAYS = 21
 SITES = ("Sayurbox", "Segari", "Astro")
 LOCATION = "demo address (synthetic)"
 
@@ -50,6 +51,10 @@ ITEMS = [
     ("bawang merah", "Sayurbox", "primary", "Bawang Merah 200 g (demo)", 200, "g", 11900, 0),
     ("bawang merah", "Segari", "primary", "Bawang Merah Lokal 200 g (demo)", 200, "g", 10900, 0),
     ("bawang merah", "Astro", "primary", "Bawang Merah Super 200 g (demo)", 200, "g", 12500, 0),
+    # bawang putih: Segari cuts its price about 1% a day while ours stays flat, so our index climbs over the period
+    ("bawang putih", "Sayurbox", "primary", "Bawang Putih Kating 200 g (demo)", 200, "g", 9500, 0),
+    ("bawang putih", "Segari", "primary", "Bawang Putih Lokal 200 g (demo)", 200, "g", 9900, -0.012),
+    ("bawang putih", "Astro", "primary", "Bawang Putih Super 200 g (demo)", 200, "g", 10500, 0),
     ("tomat", "Sayurbox", "primary", "Tomat Merah 500 g (demo)", 500, "g", 9900, 0),
     ("tomat", "Segari", "primary", "Tomat Segar 500 g (demo)", 500, "g", 10500, 0),
     ("tomat", "Astro", "primary", "Tomat Merah Lokal 500 g (demo)", 500, "g", 11200, 0),
@@ -58,11 +63,11 @@ ITEMS = [
     ("pisang", "Astro", "primary", "Pisang Ambon 1 kg (demo)", 1000, "g", 21900, 0),
 ]
 
-# The cases the demo shows, by day number (0 = 1 Dec)
-SOLD_OUT_FROM = 11                         # Sayurbox's usual cabe merah is sold out from 12 Dec: the backup is used
-GATED_FROM = 4                             # Segari's telur min-spend promo runs from 5 Dec
-DISCOUNT_DAYS = range(9, 13)               # Astro dada ayam 15% off, 10 to 13 Dec
-ASTRO_TOMAT_SOLD_OUT = 13                  # Astro's tomat is sold out on 14 Dec, with no backup: a failed read
+# The cases the demo shows, by day number (0 = Mon 23 Nov, 20 = Sun 13 Dec)
+SOLD_OUT_FROM = 17                         # Sayurbox's usual cabe merah is sold out from 10 Dec: the backup is used
+GATED_FROM = 8                             # Segari's telur min-spend promo runs from 1 Dec
+DISCOUNT_DAYS = range(11, 15)              # Astro dada ayam 15% off, 4 to 7 Dec
+ASTRO_TOMAT_SOLD_OUT = 20                  # Astro's tomat is sold out on 13 Dec, with no backup: a failed read
 
 
 def slug(text):

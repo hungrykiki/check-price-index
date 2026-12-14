@@ -1,9 +1,9 @@
 {
-  "run_date": "2026-12-14",
-  "rows": 25,
+  "run_date": "2026-11-30",
+  "rows": 29,
   "sites": {
     "Sayurbox": {
-      "ok": 9,
+      "ok": 10,
       "failed": 0,
       "disagreements": 0,
       "seconds": 0,
@@ -11,7 +11,7 @@
       "location_ok": true
     },
     "Segari": {
-      "ok": 9,
+      "ok": 10,
       "failed": 0,
       "disagreements": 0,
       "seconds": 0,
@@ -19,21 +19,14 @@
       "location_ok": true
     },
     "Astro": {
-      "ok": 7,
-      "failed": 1,
+      "ok": 9,
+      "failed": 0,
       "disagreements": 0,
       "seconds": 0,
       "location_text": "demo address (synthetic)",
       "location_ok": true
     }
   },
-  "failures": [
-    {
-      "company": "Astro",
-      "keyword": "tomat",
-      "type": "out_of_stock",
-      "detail": "page shows out of stock"
-    }
-  ],
+  "failures": [],
   "warnings": []
 }

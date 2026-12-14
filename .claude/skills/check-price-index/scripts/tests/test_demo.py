@@ -1,4 +1,5 @@
 """The demo: synthetic runs in, report and dashboard out, end to end, without touching real runs."""
+import datetime
 import sys
 import tempfile
 import unittest
@@ -8,6 +9,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from lib import history
 from lib.schema import RUNS_DIR, read_csv, run_file
 from tools import demo
+from tools.build_dashboard import keyword_data
 
 
 def snapshot(path):
@@ -26,10 +28,17 @@ class DemoData(unittest.TestCase):
         cls.runs = sorted(p for p in demo.DEMO_RUNS.iterdir() if p.is_dir())
         cls.rows = [r for run in cls.runs for r in read_csv(run_file(run, "extracted_prices.csv"))]
 
-    def test_two_weeks_of_runs_on_three_sites(self):
-        self.assertEqual(len(self.runs), 14)
+    def test_three_full_weeks_of_runs_on_three_sites(self):
+        self.assertEqual(len(self.runs), 21)
+        first, last = (datetime.date.fromisoformat(r.name[:10]) for r in (self.runs[0], self.runs[-1]))
+        self.assertEqual((first.isoweekday(), last.isoweekday()), (1, 7), "Monday to Sunday")
         self.assertEqual({r["company"] for r in self.rows}, {"Sayurbox", "Segari", "Astro"})
-        self.assertTrue(6 <= len({r["keyword"] for r in self.rows}) <= 8)
+        self.assertTrue(6 <= len({r["keyword"] for r in self.rows}) <= 9)
+
+    def test_one_kvi_index_moves_over_the_period(self):
+        first, last = (keyword_data(read_csv(run_file(r, "extracted_prices.csv"))) for r in (self.runs[0], self.runs[-1]))
+        moves = {k: last[k]["index"] - first[k]["index"] for k in first if first[k]["index"] and last.get(k, {}).get("index")}
+        self.assertGreaterEqual(max(abs(m) for m in moves.values()), 15, moves)
 
     def test_every_item_is_marked_made_up(self):
         for r in self.rows:
@@ -50,9 +59,9 @@ class DemoBuild(unittest.TestCase):
             report, page, days = demo.build(demo.DEMO_RUNS, tmp)
             self.assertEqual(report.parent.parent, Path(tmp).resolve() / "runs")
             text = report.read_text(encoding="utf-8")
-            self.assertTrue(text.startswith("# Competitor Price Benchmark: 2026-12-14_1\n\n> **Synthetic demo data.**"))
+            self.assertTrue(text.startswith("# Competitor Price Benchmark: 2026-12-13_1\n\n> **Synthetic demo data.**"))
             self.assertIn("## Summary", text)
-            self.assertEqual(days, 14)
+            self.assertEqual(days, 21)
             html = page.read_text(encoding="utf-8")
             self.assertIn("Synthetic demo data.", html)
             self.assertNotIn("__DATA__", html)

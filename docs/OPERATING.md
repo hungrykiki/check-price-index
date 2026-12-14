@@ -5,7 +5,7 @@ Compares Sayurbox's prices with Segari and Astro on key value items (KVIs: telur
 Script commands below run from `.claude/skills/check-price-index/`; other paths are from the repository root.
 
 ## Try the demo first
-`python3 scripts/tools/demo.py` builds a report and the dashboard from 14 days of synthetic runs, with no Chrome and no site. Open `demo/output/dashboard.html`. See [demo/README.md](../demo/README.md).
+`python3 scripts/tools/demo.py` builds a report and the dashboard from three weeks of synthetic runs, with no Chrome and no site. Open `demo/output/dashboard.html`. See [demo/README.md](../demo/README.md).
 
 ## Setup (once)
 1. Start Chrome in its own profile with remote debugging:

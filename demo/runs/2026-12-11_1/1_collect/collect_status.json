@@ -1,9 +1,9 @@
 {
   "run_date": "2026-12-11",
-  "rows": 26,
+  "rows": 29,
   "sites": {
     "Sayurbox": {
-      "ok": 9,
+      "ok": 10,
       "failed": 0,
       "disagreements": 0,
       "seconds": 0,
@@ -11,7 +11,7 @@
       "location_ok": true
     },
     "Segari": {
-      "ok": 9,
+      "ok": 10,
       "failed": 0,
       "disagreements": 0,
       "seconds": 0,
@@ -19,7 +19,7 @@
       "location_ok": true
     },
     "Astro": {
-      "ok": 8,
+      "ok": 9,
       "failed": 0,
       "disagreements": 0,
       "seconds": 0,

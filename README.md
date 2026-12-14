@@ -64,7 +64,7 @@ How the AI's quality is measured (item selection, the report lead, the repair ag
 
 ## Try it in one minute
 
-The demo needs only Python 3: no Chrome, no logins, no site. It builds the report and the dashboard from 14 days of synthetic runs. Every price is made up.
+The demo needs only Python 3: no Chrome, no logins, no site. It builds the report and the dashboard from three weeks of synthetic runs. Every price is made up.
 
 ```
 git clone <this repo> && cd check-price-index
@@ -74,7 +74,7 @@ open demo/output/dashboard.html        # Windows: start, Linux: xdg-open
 
 ![Dashboard](docs/dashboard.png)
 
-The report for the latest demo run is in `demo/output/runs/2026-12-14_1/report.md`.
+The report for the latest demo run is in `demo/output/runs/2026-12-13_1/report.md`.
 
 ## Run it for real
 

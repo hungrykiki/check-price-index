@@ -74,6 +74,8 @@ open demo/output/dashboard.html        # Windows: start, Linux: xdg-open
 
 ![Dashboard](docs/dashboard.png)
 
+KVI names are in Indonesian, as the sites show them: telur = eggs, beras = rice, bawang putih = garlic, bawang merah = shallots, cabe merah = red chili, dada ayam = chicken breast, tempe = tempeh, tomat = tomatoes, pisang = bananas; Ekonomis = economy grade, butir = pieces.
+
 The report for the latest demo run is in `demo/output/runs/2026-12-13_1/report.md`.
 
 ## Run it for real

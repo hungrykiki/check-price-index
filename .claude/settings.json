@@ -1,0 +1,16 @@
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "c=$(jq -r '.tool_input.command // \"\"'); if printf '%s' \"$c\" | grep -Eq 'weekly_run\\.py.*--confirmed|weekly_capture\\.py.*write-pins'; then printf '%s' '{\"hookSpecificOutput\":{\"hookEventName\":\"PreToolUse\",\"permissionDecision\":\"ask\",\"permissionDecisionReason\":\"This writes the pins (tracked_skus.csv). Approve only after you have reviewed confirm.md.\"}}'; fi",
+            "statusMessage": "Checking for a pin write"
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,253 @@
+company,keyword,role,sku_name,pack_size_value,pack_size_unit,product_url,pinned_on,chip_label
+Sayurbox,telur,primary,Sayurbox Telur Ayam Negeri,10,pcs,https://www.sayurbox.com/product/telur-ayam-negeri-sayurbox-zhafofqp,2026-12-11,Sayurbox Telur Ayam Negeri 10 pcs
+Sayurbox,telur,economy,Sayurbox Value Telur Ayam Probiotik,10,pcs,https://www.sayurbox.com/product/telur-ayam-probiotik-sayurbox-value-hvdrtwio,2026-12-11,
+Sayurbox,telur,backup,Sunny Farm Telur Ayam Probiotik,10,pcs,https://www.sayurbox.com/product/telur-ayam-probiotik-sayurbox-blafkdsy,2026-12-11,10 pcs
+Sayurbox,dada ayam,primary,Sayurbox Boneless Dada Ayam,500,g,https://www.sayurbox.com/product/dada-ayam-boneless-sayurbox-yjuxnxmb,2026-12-11,500 g
+Sayurbox,dada ayam,economy,Boneless Dada Ayam Ekonomis Sayurbox Value,500,g,https://www.sayurbox.com/product/boneless-dada-ayam-ekonomis-sayurbox-value-uedijqrf,2026-12-11,
+Sayurbox,dada ayam,backup,Sreeya Fillet Dada Ayam,500,g,https://www.sayurbox.com/product/fillet-dada-ayam-frozen-sreeya-vvdkzexz,2026-12-11,500 g
+Sayurbox,ikan dori,primary,Ikan Dori Fillet,500,g,https://www.sayurbox.com/product/ikan-dori-fillet-laut-biru-iwedpxsn,2026-12-11,500 gram
+Sayurbox,ikan dori,backup,Ikan Dori Fillet Premium,250,g,https://www.sayurbox.com/product/ikan-dori-fillet-premium-jkiqzyrx,2026-12-11,250 gram
+Sayurbox,bawang merah,primary,Bawang Merah,100,g,https://www.sayurbox.com/product/bawang-merah-ldepigal,2026-12-11,100 g
+Sayurbox,bawang putih,primary,Bawang Putih,100,g,https://www.sayurbox.com/product/bawang-putih-hibpyjsl,2026-12-11,Bawang Putih 100 g
+Sayurbox,cabe merah,primary,Cabai Merah Keriting,150,g,https://www.sayurbox.com/product/cabai-merah-keriting-baznhgmq,2026-12-11,150 g
+Sayurbox,cabe merah,economy,Cabai Merah Keriting,150,g,https://www.sayurbox.com/product/cabai-merah-keriting-baznhgmq,2026-12-11,150 g (Ekonomis)
+Sayurbox,cabe rawit,primary,Cabai Rawit Merah,200,g,https://www.sayurbox.com/product/cabai-rawit-merah-cnzbhqjv,2026-12-11,200 g
+Sayurbox,cabe rawit,economy,Cabai Rawit Merah,200,g,https://www.sayurbox.com/product/cabai-rawit-merah-cnzbhqjv,2026-12-11,200 gr - Ekonomis
+Segari,telur,primary,Telur Ayam Negeri Segari 10 Butir,10,pcs,https://segari.id/p/telur-ayam-negeri-curah,2026-12-11,
+Segari,telur,backup,Telur Ayam Sunny Farm Egg,10,pcs,https://segari.id/p/telur-ayam-sunny-farm-egg,2026-12-11,
+Segari,dada ayam,primary,Dada Ayam Boneless Frozen,475,g,https://segari.id/p/dada-ayam-boneless-frozen,2026-12-11,
+Segari,dada ayam,economy,Dada Ayam Boneless Ekonomis,475,g,https://segari.id/p/dada-ayam-boneless-ekonomis,2026-12-11,
+Segari,dada ayam,backup,Dada Ayam Boneless Fresh,450,g,https://segari.id/p/dada-ayam-boneless-fresh,2026-12-11,
+Segari,ikan dori,primary,Ikan Dori Fillet,250,g,https://segari.id/p/ikan-dori-fillet-,2026-12-11,
+Segari,ikan dori,economy,Ikan Dori Fillet Ekonomis,250,g,https://segari.id/p/ikan-dori-fillet-ekonomis,2026-12-11,
+Segari,ikan dori,backup,Ikan Dori Fillet Fresh,165,g,https://segari.id/p/ikan-dori-fillet-fresh,2026-12-11,
+Segari,bawang merah,primary,Bawang Merah Brebes 100 gram,100,g,https://segari.id/p/bawang-merah-brebes-100-gram,2026-12-11,
+Segari,bawang merah,economy,Bawang Merah Ekonomis,110,g,https://segari.id/p/bawang-merah-ekonomis,2026-12-11,
+Segari,bawang merah,backup,Bawang Merah Brebes Super 100 gram,100,g,https://segari.id/p/bawang-merah-brebes-super-100-gram,2026-12-11,
+Segari,bawang putih,primary,Bawang Putih 100 gram,100,g,https://segari.id/p/bawang-putih-100-gram,2026-12-11,
+Segari,bawang putih,backup,Bawang Putih Kating 100 gram,100,g,https://segari.id/p/bawang-putih-kating-100-gram,2026-12-11,
+Segari,cabe merah,primary,Cabai Merah Keriting 100 gram,100,g,https://segari.id/p/cabai-merah-keriting-100-gram,2026-12-11,
+Segari,cabe merah,economy,Cabai Merah Keriting Ekonomis 100 gram,100,g,https://segari.id/p/cabai-merah-keriting-ekonomis-100-gram,2026-12-11,
+Segari,cabe merah,backup,Cabai Merah Keriting 150 gram,150,g,https://segari.id/p/cabai-merah-keriting-2,2026-12-11,
+Segari,cabe rawit,primary,Cabai Rawit Merah 150 gram,150,g,https://segari.id/p/cabai-rawit-merah-3,2026-12-11,
+Segari,cabe rawit,economy,Cabai Rawit Merah Ekonomis 150 gram,150,g,https://segari.id/p/cabai-rawit-merah-ekonomis,2026-12-11,
+Segari,beras,primary,Topi Koki Beras Pandan Wangi 5 kg,5000,g,https://segari.id/p/topi-koki-beras-short-grain-heritage-5-kg,2026-12-11,
+Segari,beras,economy,Rojolele Beras Hemat Slyp Super 5 kg,5000,g,https://segari.id/p/rojolele-beras-slyp-super-5-kg,2026-12-11,
+Segari,beras,backup,Koala Madu Beras Pandan Wangi 5 kg,5000,g,https://segari.id/p/beras-pandan-wangi-khusus-koala-madu-5-kg,2026-12-11,
+Segari,beras,backup,Cantik Manis Beras Pandan Wangi 5 kg,5000,g,https://segari.id/p/beras-cantik-manis-pandan-wangi-5-kg,2026-12-11,
+Astro,telur,primary,Telur Ayam Negeri Astro Farm,6,pcs,https://www.astronauts.id/p/telur-ayam-negeri-astro-farm-6butir-25153,2026-12-11,
+Astro,dada ayam,primary,Dada Ayam Boneless Astro Farm,500,g,https://www.astronauts.id/p/dada-ayam-boneless-astro-farm-450-550gram-24120,2026-12-11,
+Astro,dada ayam,backup,Dada Ayam Boneless HSP 450-550gram,500,g,https://www.astronauts.id/p/dada-ayam-boneless-hsp-450550gram-450-500gram-44334,2026-12-11,
+Astro,dada ayam,backup,Dada Ayam Boneless Sreeya,500,g,https://www.astronauts.id/p/dada-ayam-boneless-sreeya-450-550gram-21492,2026-12-11,
+Astro,ikan dori,primary,Ikan Dori Fillet Non Blood Line (NBL) Astro Farm,250,g,https://www.astronauts.id/p/ikan-dori-fillet-non-blood-line-nbl-astro-farm-250gram-25019,2026-12-11,
+Astro,ikan dori,backup,Ikan Dori Fillet Non Blood Line (NBL) Astro Farm,500,g,https://www.astronauts.id/p/ikan-dori-fillet-non-blood-line-nbl-astro-farm-500gram-4966,2026-12-11,
+Astro,bawang merah,primary,Bawang Merah Astro Farm,100,g,https://www.astronauts.id/p/bawang-merah-astro-farm-100gram-37006,2026-12-11,
+Astro,bawang merah,economy,Bawang Merah Ekonomis Astro Farm,100,g,https://www.astronauts.id/p/bawang-merah-ekonomis-astro-farm-100gram-42641,2026-12-11,
+Astro,bawang merah,backup,Bawang Merah Astro Farm,250,g,https://www.astronauts.id/p/bawang-merah-astro-farm-250gram-2344,2026-12-11,
+Astro,bawang putih,primary,Bawang Putih Astro Farm,100,g,https://www.astronauts.id/p/bawang-putih-astro-farm-100gram-37007,2026-12-11,
+Astro,bawang putih,economy,Bawang Putih Ekonomis Astro Farm,100,g,https://www.astronauts.id/p/bawang-putih-ekonomis-astro-farm-100gram-42642,2026-12-11,
+Astro,bawang putih,backup,Bawang Putih Kating Astro Farm,100,g,https://www.astronauts.id/p/bawang-putih-kating-astro-farm-100gram-37008,2026-12-11,
+Astro,cabe merah,primary,Cabe Merah Keriting Astro Farm,100,g,https://www.astronauts.id/p/cabe-merah-keriting-astro-farm-100gram-36438,2026-12-11,
+Astro,cabe merah,economy,Cabe Merah Keriting Ekonomis Astro Farm,150,g,https://www.astronauts.id/p/cabe-merah-keriting-ekonomis-astro-farm-150gram-44924,2026-12-11,
+Astro,cabe rawit,primary,Cabe Merah Rawit Astro Farm,100,g,https://www.astronauts.id/p/cabe-merah-rawit-astro-farm-100gram-36439,2026-12-11,
+Astro,cabe rawit,economy,Cabe Merah Rawit Ekonomis Astro Farm,150,g,https://www.astronauts.id/p/cabe-merah-rawit-ekonomis-astro-farm-150gram-44923,2026-12-11,
+Astro,beras,primary,Topi Koki Beras Pandan Wangi,5000,g,https://www.astronauts.id/p/topi-koki-beras-pandan-wangi-5kg-1pcs-52601,2026-12-11,
+Astro,beras,backup,Putri Koki Oranye Beras Khusus,5000,g,https://www.astronauts.id/p/putri-koki-oranye-beras-khusus-5kg-1pcs-52262,2026-12-11,
+Astro,beras,backup,Beras Khusus Super Pulen Astro Goods,5000,g,https://www.astronauts.id/p/super-pulen-beras-premium-fortifikasi-khusus-astro-goods-5kg-50283,2026-12-11,
+Sayurbox,tahu putih,primary,Yunyi Kims Tahu Putih,500,g,https://www.sayurbox.com/product/tahu-putih-yunyi-kims-lvbcsqhz,2026-12-11,500 g
+Sayurbox,tahu putih,economy,Tahu Cina Sayurbox Value,475,g,https://www.sayurbox.com/product/tahu-cina-sayurbox-dwqnclaz,2026-12-11,450 - 500 g
+Sayurbox,tahu putih,backup,Tahu Kims Putih Tray,440,g,https://www.sayurbox.com/product/tahu-kims-putih-tray-mgdcbupl,2026-12-11,
+Segari,tahu putih,primary,Tahu Putih Manalagi,500,g,https://segari.id/p/tahu-putih-manalagi,2026-12-11,
+Segari,tahu putih,backup,Tahu Kims Putih,500,g,https://segari.id/p/tahu-kims-putih,2026-12-11,
+Segari,tahu putih,backup,Tahu Kims Putih Tray,350,g,https://segari.id/p/tahu-kims-putih-tray,2026-12-11,
+Astro,tahu putih,primary,Tahu Cina,420,g,https://www.astronauts.id/p/tahu-cina-420gram-35877,2026-12-11,
+Astro,tahu putih,backup,Manalagi Tahu Cina,1,pcs,https://www.astronauts.id/p/manalagi-tahu-cina-1pcs-43799,2026-12-11,
+Sayurbox,tahu kuning,primary,Yunyi Kims Tahu Kuning,500,g,https://www.sayurbox.com/product/tahu-kuning-yunyi-kims-lphohjrx,2026-12-11,
+Sayurbox,tahu kuning,backup,Yunyi Tahu Kuning,8,pcs,https://www.sayurbox.com/product/tahu-kuning-yunyi-iephyiis,2026-12-11,8 pcs
+Segari,tahu kuning,primary,Tahu Kims Kuning,500,g,https://segari.id/p/tahu-kims-kuning,2026-12-11,
+Segari,tahu kuning,backup,Tahu Towang Tahu Kuning,250,g,https://segari.id/p/tahu-towang-tahu-kuning,2026-12-11,
+Astro,tahu kuning,primary,Kim's Tahu Kuning 10 pcs,500,g,https://www.astronauts.id/p/kims-tahu-kuning-10-pcs-500gram-3741,2026-12-11,
+Astro,tahu kuning,backup,Yun Yi Tahu Kuning,4,pcs,https://www.astronauts.id/p/yun-yi-tahu-kuning-4pcs-3739,2026-12-11,
+Astro,tahu kuning,backup,Manalagi Tahu Kuning,4,pcs,https://www.astronauts.id/p/manalagi-tahu-kuning-4pcs-43798,2026-12-11,
+Sayurbox,tempe,primary,Tempe Bulat,425,g,https://www.sayurbox.com/product/tempe-bulat-kkqrcwkt,2026-12-11,GMO 400 - 450 gram
+Sayurbox,tempe,economy,Tempe Value,450,g,https://www.sayurbox.com/product/tempe-value-thsbghac,2026-12-11,400 - 500 g
+Sayurbox,tempe,backup,Azaki Tempe Non GMO,400,g,https://www.sayurbox.com/product/tempe-non-gmo-azaki-mflyyrbd,2026-12-11,
+Segari,tempe,primary,Tempe Daun 350 gram,350,g,https://segari.id/p/tempe-daun-350-gram,2026-12-11,
+Segari,tempe,economy,Tempe Kita Ekonomis,250,g,https://segari.id/p/tempe-kita-ekonomis,2026-12-11,
+Segari,tempe,backup,Tempe Kita,450,g,https://segari.id/p/tempe-kita,2026-12-11,
+Astro,tempe,primary,Tempe,350,g,https://www.astronauts.id/p/tempe-350gram-3738,2026-12-11,
+Astro,tempe,backup,Azaki Tempe Daun Bulat 1 pcs,350,g,https://www.astronauts.id/p/azaki-tempe-daun-bulat-1-pcs-350gram-44707,2026-12-11,
+Astro,tempe,backup,Kim's Tempe,450,g,https://www.astronauts.id/p/kims-tempe-450gram-3743,2026-12-11,
+Sayurbox,ayam paha atas,primary,Sayurbox Selection Paha Atas Ayam,500,g,https://www.sayurbox.com/product/paha-atas-ayam-sayurbox-selection-wxkkmtbc,2026-12-11,500 gram
+Sayurbox,ayam paha atas,backup,Sreeya Paha Atas Ayam,500,g,https://www.sayurbox.com/product/paha-atas-ayam-frozen-sreeya-iqfeymoy,2026-12-11,
+Sayurbox,ayam paha atas,backup,Best Chicken Paha Atas 500 gram,500,g,https://www.sayurbox.com/product/best-chicken-paha-atas-500-gram-arwmipux,2026-12-11,
+Segari,ayam paha atas,primary,Paha Atas Ayam Fresh,475,g,https://segari.id/p/paha-atas-ayam-fresh,2026-12-11,
+Segari,ayam paha atas,economy,Paha Atas Ayam Ekonomis,475,g,https://segari.id/p/paha-atas-ayam-ekonomis,2026-12-11,
+Segari,ayam paha atas,backup,Paha Atas Ayam,475,g,https://segari.id/p/paha-atas-ayam,2026-12-11,
+Astro,ayam paha atas,primary,Paha Ayam Atas Astro Farm,500,g,https://www.astronauts.id/p/paha-ayam-atas-astro-farm-450-550gram-33785,2026-12-11,
+Astro,ayam paha atas,backup,Paha Ayam Atas Sreeya,500,g,https://www.astronauts.id/p/paha-ayam-atas-sreeya-450-550gram-8512,2026-12-11,
+Sayurbox,ayam paha bawah,primary,Sayurbox Paha Bawah Ayam,500,g,https://www.sayurbox.com/product/paha-bawah-ayam-sayurbox-vqrdyejd,2026-12-11,500 gram
+Sayurbox,ayam paha bawah,backup,Sreeya Paha Bawah Ayam,500,g,https://www.sayurbox.com/product/paha-bawah-ayam-frozen-sreeya-frehwfps,2026-12-11,
+Sayurbox,ayam paha bawah,backup,Best Chicken Paha Bawah 500 gram,500,g,https://www.sayurbox.com/product/best-chicken-paha-bawah-500-gram-jzgaqcdd,2026-12-11,
+Segari,ayam paha bawah,primary,Paha Bawah Ayam,475,g,https://segari.id/p/paha-bawah-ayam,2026-12-11,
+Segari,ayam paha bawah,economy,Paha Bawah Ayam Ekonomis,475,g,https://segari.id/p/paha-bawah-ayam-ekonomis,2026-12-11,
+Segari,ayam paha bawah,backup,Paha Bawah Ayam Fresh,475,g,https://segari.id/p/paha-bawah-ayam-fresh,2026-12-11,
+Astro,ayam paha bawah,primary,Paha Ayam Bawah Astro Farm Regular,500,g,https://www.astronauts.id/p/paha-ayam-bawah-astro-farm-regular-450-550gram-23135,2026-12-11,
+Astro,ayam paha bawah,backup,Paha Ayam Bawah 4-5 Potong Sreeya,450,g,https://www.astronauts.id/p/paha-ayam-bawah-45-potong-sreeya-450gram-8511,2026-12-11,
+Sayurbox,ayam sayap,primary,Sayurbox Sayap Ayam,500,g,https://www.sayurbox.com/product/sayap-ayam-sayurbox-xtkkqkct,2026-12-11,500 g
+Sayurbox,ayam sayap,backup,Sreeya Sayap Ayam,500,g,https://www.sayurbox.com/product/sayap-ayam-frozen-sreeya-yexbusyj,2026-12-11,
+Segari,ayam sayap,primary,Sayap Ayam Utuh,475,g,https://segari.id/p/sayap-ayam,2026-12-11,
+Astro,ayam sayap,primary,Sayap Ayam Utuh Astro Farm,500,g,https://www.astronauts.id/p/sayap-ayam-utuh-astro-farm-450-550gram-34050,2026-12-11,
+Astro,ayam sayap,backup,Sayap Ayam Utuh Chicken Wings Sreeya,500,g,https://www.astronauts.id/p/sayap-ayam-utuh-chicken-wings-sreeya-450-550gram-8522,2026-12-11,
+Sayurbox,ikan kembung,primary,Ikan Kembung Banjar,500,g,https://www.sayurbox.com/product/ikan-kembung-senfu-whcsdiwc,2026-12-11,500 g
+Sayurbox,ikan kembung,backup,Ikan Kembung Como,500,g,https://www.sayurbox.com/product/kanasin-ikan-kembung-como-500-gram-otovsknh,2026-12-11,500 gram
+Sayurbox,ikan kembung,backup,Ikan Kembung Puket Utuh Bersih 500 gram,500,g,https://www.sayurbox.com/product/ikan-kembung-puket-utuh-bersih-500-gram-bvkveprm,2026-12-11,
+Segari,ikan kembung,primary,Ikan Kembung Banjar Utuh,475,g,https://segari.id/p/ikan-kembung-banjar-utuh,2026-12-11,
+Segari,ikan kembung,backup,Ikan Kembung Como Utuh,475,g,https://segari.id/p/ikan-kembung-como-utuh,2026-12-11,
+Astro,ikan kembung,primary,Ikan Kembung Banjar Astro Farm,400,g,https://www.astronauts.id/p/ikan-kembung-banjar-astro-farm-400gram-5067,2026-12-11,
+Sayurbox,susu,primary,Greenfields Susu UHT Full Cream,950,ml,https://www.sayurbox.com/product/greenfields-susu-uht-full-cream-950-ml-1-liter-olidelfl,2026-12-11,950 ml
+Astro,susu,primary,Greenfields Full Cream Susu UHT,950,ml,https://www.astronauts.id/p/greenfields-full-cream-susu-uht-950ml-1344,2026-12-11,
+Sayurbox,santan,primary,Santan Kelapa Cair Sasa,65,ml,https://www.sayurbox.com/product/santan-kelapa-cair-sasa-wronjcjr,2026-12-11,65 mL
+Sayurbox,santan,backup,Sun Kara Santan Kelapa,65,ml,https://www.sayurbox.com/product/santan-kelapa-sun-kara-ajmehtkp,2026-12-11,65 ml
+Sayurbox,santan,backup,Santan Kelapa Rose Brand,65,ml,https://www.sayurbox.com/product/santan-kelapa-rose-brand-swosocqc,2026-12-11,65 mL
+Segari,santan,primary,Sasa Santan Cair 65 ml,65,ml,https://segari.id/p/santan-sasa-65-ml,2026-12-11,
+Astro,santan,primary,Sasa Santan Kelapa Cair,65,ml,https://www.astronauts.id/p/sasa-santan-kelapa-cair-65ml-5351,2026-12-11,
+Astro,santan,backup,Sun Kara Santan Kelapa,65,ml,https://www.astronauts.id/p/sun-kara-santan-kelapa-65ml-32993,2026-12-11,
+Astro,santan,backup,Blue Band Santan Kelapa,65,ml,https://www.astronauts.id/p/blue-band-santan-kelapa-65ml-51140,2026-12-11,
+Sayurbox,pisang,primary,Pisang Cavendish,500,g,https://www.sayurbox.com/product/pisang-cavendish-obkzgunb,2026-12-11,500 g
+Segari,pisang,primary,Pisang Cavendish,500,g,https://segari.id/p/pisang-cavendish,2026-12-11,
+Segari,pisang,backup,Pisang Cavendish Baby,500,g,https://segari.id/p/pisang-cavendish-baby,2026-12-11,
+Astro,pisang,primary,Pisang Cavendish Ekonomis 3-5 pcs,475,g,https://www.astronauts.id/p/pisang-cavendish-ekonomis-35-pcs-400-550gram-47769,2026-12-11,
+Sayurbox,jeruk makan,primary,Jeruk Medan,500,g,https://www.sayurbox.com/product/jeruk-medan-hltwgmpy,2026-12-11,500 g
+Segari,jeruk makan,primary,Jeruk Medan 500 gram,500,g,https://segari.id/p/jeruk-medan-2,2026-12-11,
+Segari,jeruk makan,backup,Jeruk Medan Baby,500,g,https://segari.id/p/jeruk-medan-ekonomis,2026-12-11,
+Sayurbox,mangga,primary,Mangga Harum Manis,1000,g,https://www.sayurbox.com/product/mangga-harum-manis-nkprvzji,2026-12-11,1 kg
+Sayurbox,mangga,backup,Mangga Manalagi,1000,g,https://www.sayurbox.com/product/mangga-manalagi-cqtfugrj,2026-12-11,1 kg
+Segari,mangga,primary,Mangga Harum Manis,1000,g,https://segari.id/p/mangga-harum-manis,2026-12-11,
+Segari,mangga,economy,Mangga Harum Manis Ekonomis,900,g,https://segari.id/p/mangga-harum-manis-ekonomis,2026-12-11,
+Segari,mangga,backup,Mangga Harum Manis Super,900,g,https://segari.id/p/mangga-harum-manis-super,2026-12-11,
+Astro,mangga,primary,Mangga Harum Manis 2 pcs,2,pcs,https://www.astronauts.id/p/mangga-harum-manis-astro-farm-2-pcs-600900-gr-1pcs-52904,2026-12-11,
+Astro,mangga,backup,Mangga Gedong Astro Farm 2-3 pcs,450,g,https://www.astronauts.id/p/mangga-gedong-astro-farm-23-pcs-400-500gram-43740,2026-12-11,
+Sayurbox,alpukat,primary,Alpukat Mentega,1000,g,https://www.sayurbox.com/product/alpukat-mentega-zezgyetm,2026-12-11,1 kg (Konvensional)
+Sayurbox,alpukat,economy,Alpukat Mentega Ekonomis,1000,g,https://www.sayurbox.com/product/alpukat-mentega-ekonomis-bavwelag,2026-12-11,
+Sayurbox,alpukat,backup,Alpukat Mentega Premium,1000,g,https://www.sayurbox.com/product/alpukat-mentega-premium-nvkvcace,2026-12-11,1 kg
+Segari,alpukat,primary,Alpukat Mentega 1 kg,1000,g,https://segari.id/p/alpukat-mentega,2026-12-11,
+Segari,alpukat,economy,Alpukat Mentega Ekonomis,900,g,https://segari.id/p/alpukat-mentega-ekonomis,2026-12-11,
+Segari,alpukat,backup,Alpukat Mentega 500 gram,500,g,https://segari.id/p/alpukat-mentega-500-gram,2026-12-11,
+Sayurbox,buah naga,primary,Buah Naga Merah,1000,g,https://www.sayurbox.com/product/buah-naga-merah-wqifuekh,2026-12-11,1 Kg
+Segari,buah naga,primary,Buah Naga Merah,1000,g,https://segari.id/p/buah-naga-merah,2026-12-11,
+Segari,buah naga,economy,Buah Naga Merah Ekonomis 1 kg,1000,g,https://segari.id/p/buah-naga-merah-ekonomis,2026-12-11,
+Astro,buah naga,primary,Buah Naga Merah Astro Farm 2-3 pcs,1000,g,https://www.astronauts.id/p/buah-naga-merah-astro-farm-1kg-4964,2026-12-11,
+Astro,buah naga,economy,Buah Naga Merah Ekonomis Astro Farm 2-3 pcs,1000,g,https://www.astronauts.id/p/buah-naga-merah-ekonomis-astro-farm-1kg-44970,2026-12-11,
+Astro,buah naga,backup,Buah Naga Merah Astro Farm 1 pcs,450,g,https://www.astronauts.id/p/buah-naga-merah-astro-farm-1-pcs-400-500gram-777,2026-12-11,
+Sayurbox,apel,primary,Apel Fuji Impor,500,g,https://www.sayurbox.com/product/apel-fuji-impor-josotovj,2026-12-11,500 gr
+Sayurbox,apel,backup,Apel Fuji Blush Impor,500,g,https://www.sayurbox.com/product/apel-fuji-blush-impor-gmhkbltd,2026-12-11,500 gram
+Segari,apel,primary,Apel Fuji,500,g,https://segari.id/p/apel-fuji-1,2026-12-11,
+Segari,apel,economy,Apel Fuji Ekonomis,500,g,https://segari.id/p/apel-fuji-ekonomis,2026-12-11,
+Astro,apel,primary,Apel Fuji Astro Farm 2-3 pcs,500,g,https://www.astronauts.id/p/apel-fuji-astro-farm-23-pcs-450-550gram-43263,2026-12-11,
+Astro,apel,backup,Apel Fuji Astro Farm 5-6 pcs,1025,g,https://www.astronauts.id/p/apel-fuji-astro-farm-56-pcs-950-1100gram-480,2026-12-11,
+Sayurbox,pir,primary,Pir Madu Impor,1000,g,https://www.sayurbox.com/product/pir-madu-impor-vpjvrgyp,2026-12-11,1 kg
+Sayurbox,pir,backup,Pir Century Impor,500,g,https://www.sayurbox.com/product/pir-century-impor-lnxoevrp,2026-12-11,500 g
+Segari,pir,primary,Pear Sweet,900,g,https://segari.id/p/pear-sweet,2026-12-11,
+Segari,pir,backup,Pear Century,500,g,https://segari.id/p/pear-century-550-gram,2026-12-11,
+Astro,pir,primary,Sweet Pear Astro Farm 2-3 pcs,2.5,pcs,https://www.astronauts.id/p/sweet-pear-astro-farm-23-pcs-450-500pcs-42589,2026-12-11,
+Astro,pir,backup,MyFruits Pear Century Family Pack 3-5 pcs,800,g,https://www.astronauts.id/p/myfruits-pear-century-family-pack-800gram-45371,2026-12-11,
+Sayurbox,anggur,primary,Anggur Merah Long Crimson Seedless Impor,250,g,https://www.sayurbox.com/product/anggur-merah-long-crimson-seedless-impor-utxqiztf,2026-12-11,250 gram
+Segari,anggur,primary,Anggur Crimson,487.5,g,https://segari.id/p/anggur-crimson-rrc,2026-12-11,
+Astro,anggur,primary,Anggur Long Crimson Astro Farm,500,g,https://www.astronauts.id/p/anggur-long-crimson-astro-farm-500gram-5597,2026-12-11,
+Sayurbox,jeruk nipis,primary,Jeruk Nipis,250,g,https://www.sayurbox.com/product/jeruk-nipis-qlonbffd,2026-12-11,250 g
+Astro,jeruk nipis,primary,Jeruk Nipis Astro Farm 5-7 pcs,255,g,https://www.astronauts.id/p/jeruk-nipis-astro-farm-57-pcs-250-260gram-630,2026-12-11,
+Astro,jeruk nipis,backup,Jeruk Nipis Astro Farm 3-5 pcs,175,g,https://www.astronauts.id/p/jeruk-nipis-astro-farm-35-pcs-150-200gram-44695,2026-12-11,
+Sayurbox,lemon,primary,Jeruk Lemon Impor,500,g,https://www.sayurbox.com/product/jeruk-lemon-impor-uvgomjuq,2026-12-11,500 g
+Sayurbox,lemon,backup,Lemon Lokal,500,g,https://www.sayurbox.com/product/lemon-lokal-fuxxgmrx,2026-12-11,
+Segari,lemon,primary,Lemon Impor 500 gram,500,g,https://segari.id/p/lemon-import,2026-12-11,
+Astro,lemon,primary,Lemon Import Astro Farm 3-5 pcs,550,g,https://www.astronauts.id/p/lemon-import-astro-farm-35-pcs-500-600gram-583,2026-12-11,
+Astro,lemon,backup,Lemon California Lokal Astro Farm 5-7 pcs,475,g,https://www.astronauts.id/p/lemon-california-lokal-astro-farm-57-pcs-450-500gram-113,2026-12-11,
+Astro,lemon,backup,Lemon Lokal Astro Farm 2-5 pcs,300,g,https://www.astronauts.id/p/lemon-lokal-astro-farm-24-pcs-200-400gram-44696,2026-12-11,
+Sayurbox,cabe merah besar,primary,Cabai Merah Besar,150,g,https://www.sayurbox.com/product/cabai-merah-besar-jlfjzjzi,2026-12-11,150 g
+Sayurbox,cabe merah besar,backup,Cabai Merah Besar Hidroponik,150,g,https://www.sayurbox.com/product/cabai-merah-besar-hidroponik-wotuokoq,2026-12-11,
+Segari,cabe merah besar,primary,Cabai Merah Besar 100 gram,100,g,https://segari.id/p/cabai-merah-besar-100-gram,2026-12-11,
+Segari,cabe merah besar,backup,Cabai Merah Besar 150 gram,150,g,https://segari.id/p/cabai-merah-besar-2,2026-12-11,
+Astro,cabe merah besar,primary,Cabe Merah Besar Astro Farm,100,g,https://www.astronauts.id/p/cabe-merah-besar-astro-farm-100gram-36437,2026-12-11,
+Astro,cabe merah besar,backup,Cabe Merah Besar Tanpa Tangkai Astro Farm,100,g,https://www.astronauts.id/p/cabe-merah-besar-tanpa-tangkai-astro-farm-100-gram-1pcs-50002,2026-12-11,
+Sayurbox,wortel,primary,Wortel Berastagi,250,g,https://www.sayurbox.com/product/wortel-berastagi-agprnnnk,2026-12-11,250 g
+Sayurbox,wortel,economy,Wortel Berastagi,500,g,https://www.sayurbox.com/product/wortel-berastagi-agprnnnk,2026-12-11,500 gr - Ekonomis
+Segari,wortel,primary,Wortel Brastagi 250 gram,250,g,https://segari.id/p/wortel-brastagi-250-gram,2026-12-11,
+Segari,wortel,economy,Wortel Brastagi Ekonomis 250 gram,250,g,https://segari.id/p/wortel-brastagi-ekonomis-250-gram,2026-12-11,
+Astro,wortel,primary,Wortel Berastagi Astro Farm,1000,g,https://www.astronauts.id/p/wortel-berastagi-astro-farm-1kg-646,2026-12-11,
+Astro,wortel,economy,Wortel Berastagi Ekonomis Astro Farm,500,g,https://www.astronauts.id/p/wortel-berastagi-ekonomis-astro-farm-500gram-40900,2026-12-11,
+Sayurbox,kentang,primary,Kentang Dieng Sedang (AB),500,g,https://www.sayurbox.com/product/kentang-dieng-zcjpibke,2026-12-11,500 g
+Sayurbox,kentang,backup,Kentang Dieng Bersih,500,g,https://www.sayurbox.com/product/kentang-dieng-bersih-nsnfrexb,2026-12-11,500 gram
+Segari,kentang,primary,Kentang Dieng AB 500 gram,500,g,https://segari.id/p/kentang-dieng-ab-500-gram,2026-12-11,
+Segari,kentang,backup,Kentang Dieng Siomay 500 gram,500,g,https://segari.id/p/kentang-dieng-siomay-500-gram,2026-12-11,
+Astro,kentang,primary,Kentang Astro Farm 3-6 pcs,500,g,https://www.astronauts.id/p/kentang-astro-farm-500gram-23740,2026-12-11,
+Astro,kentang,economy,Kentang Ekonomis Astro Farm 3-7 pcs,500,g,https://www.astronauts.id/p/kentang-ekonomis-astro-farm-500gram-42565,2026-12-11,
+Sayurbox,jagung,primary,Jagung Manis Kulit,1000,g,https://www.sayurbox.com/product/jagung-manis-kulit-eiwopuxm,2026-12-11,1 kg
+Sayurbox,jagung,backup,Jagung Manis Kupas,1000,g,https://www.sayurbox.com/product/jagung-manis-kupas-zmehlxdu,2026-12-11,1 kg
+Segari,jagung,primary,Jagung Manis Kulit,750,g,https://segari.id/p/jagung-manis-kulit,2026-12-11,
+Segari,jagung,backup,Jagung Manis Kulit 1 Pcs,325,g,https://segari.id/p/jagung-manis-kulit-1-pcs,2026-12-11,
+Segari,jagung,backup,Jagung Manis Kupas 500 gram,500,g,https://segari.id/p/jagung-manis-kupas,2026-12-11,
+Astro,jagung,primary,Jagung Manis Kulit Astro Farm 1 pcs,400,g,https://www.astronauts.id/p/jagung-manis-kulit-astro-farm-400gram-44816,2026-12-11,
+Astro,jagung,backup,Jagung Manis Kulit Astro Farm 2 pcs,600,g,https://www.astronauts.id/p/jagung-manis-kulit-astro-farm-600gram-2339,2026-12-11,
+Sayurbox,brokoli,primary,Brokoli,500,g,https://www.sayurbox.com/product/brokoli-zkvoxmlu,2026-12-11,500 g
+Sayurbox,brokoli,economy,Brokoli,500,g,https://www.sayurbox.com/product/brokoli-zkvoxmlu,2026-12-11,500 gram - Ekonomis
+Segari,brokoli,primary,Brokoli,475,g,https://segari.id/p/brokoli,2026-12-11,
+Segari,brokoli,economy,Brokoli Ekonomis,475,g,https://segari.id/p/brokoli-ekonomis,2026-12-11,
+Sayurbox,timun,primary,Timun,1000,g,https://www.sayurbox.com/product/timun-ckvzlpcw,2026-12-11,1 kg
+Sayurbox,timun,economy,Timun,500,g,https://www.sayurbox.com/product/timun-ckvzlpcw,2026-12-11,500 gram - Ekonomis
+Segari,timun,primary,Timun Besar 500 gram,500,g,https://segari.id/p/timun-besar,2026-12-11,
+Segari,timun,backup,Timun Lalap 500 gram,500,g,https://segari.id/p/timun-lalap,2026-12-11,
+Astro,timun,primary,Timun Fresh Astro Farm 2-4 pcs,250,g,https://www.astronauts.id/p/timun-fresh-astro-farm-250gram-44814,2026-12-11,
+Astro,timun,backup,Timun Fresh Astro Farm 3-5 pcs,500,g,https://www.astronauts.id/p/timun-fresh-astro-farm-500gram-317,2026-12-11,
+Sayurbox,tomat,primary,Tomat Merah,250,g,https://www.sayurbox.com/product/tomat-merah-ztfytxsf,2026-12-11,250 gram
+Sayurbox,tomat,economy,Tomat Merah,500,g,https://www.sayurbox.com/product/tomat-merah-ztfytxsf,2026-12-11,500 gr - Ekonomis
+Astro,tomat,primary,Tomat Merah Ekonomis Astro Farm,500,g,https://www.astronauts.id/p/tomat-merah-ekonomis-astro-farm-500gram-22380,2026-12-11,
+Sayurbox,buncis,primary,Buncis,250,g,https://www.sayurbox.com/product/buncis-cztlddmb,2026-12-11,250 g
+Sayurbox,buncis,economy,Buncis,250,g,https://www.sayurbox.com/product/buncis-cztlddmb,2026-12-11,250 gram - Ekonomis
+Segari,buncis,primary,Buncis 250 gram,250,g,https://segari.id/p/buncis-250-gram,2026-12-11,
+Segari,buncis,economy,Buncis Ekonomis 500 gram,500,g,https://segari.id/p/buncis-ekonomis-1,2026-12-11,
+Segari,buncis,backup,Buncis 500 gram,500,g,https://segari.id/p/buncis,2026-12-11,
+Astro,buncis,primary,Buncis Super Astro Farm,250,g,https://www.astronauts.id/p/buncis-super-astro-farm-250gram-409,2026-12-11,
+Astro,buncis,economy,Buncis Ekonomis Astro Farm,250,g,https://www.astronauts.id/p/buncis-ekonomis-astro-farm-250gram-45377,2026-12-11,
+Segari,jamur enoki,primary,Jamur Enoki,100,g,https://segari.id/p/jamur-enoki,2026-12-11,
+Astro,jamur enoki,primary,Jamur Enoki,100,g,https://www.astronauts.id/p/jamur-enoki-100gram-3360,2026-12-11,
+Sayurbox,jamur tiram,primary,Jamur Tiram,300,g,https://www.sayurbox.com/product/jamur-tiram-gjlkzwyr,2026-12-11,300 g
+Segari,jamur tiram,primary,Jamur Tiram 250 gram,250,g,https://segari.id/p/jamur-tiram,2026-12-11,
+Segari,jamur tiram,backup,Jamur Tiram 150 gram,150,g,https://segari.id/p/jamur-tiram-150-gram,2026-12-11,
+Astro,jamur tiram,primary,Jamur Tiram Astro Farm,250,g,https://www.astronauts.id/p/jamur-tiram-astro-farm-250gram-700,2026-12-11,
+Sayurbox,sawi,primary,Sawi Hijau,250,g,https://www.sayurbox.com/product/sawi-hijau-ghmtrtue,2026-12-11,250 g
+Segari,sawi,primary,Sawi Hijau,240,g,https://segari.id/p/sawi-hijau,2026-12-11,
+Segari,sawi,economy,Sawi Hijau Ekonomis,245,g,https://segari.id/p/sawi-hijau-ekonomis-1,2026-12-11,
+Astro,sawi,primary,Sawi Hijau Konvensional Astro Farm,200,g,https://www.astronauts.id/p/sawi-hijau-konvensional-astro-farm-200gram-3611,2026-12-11,
+Sayurbox,bayam,primary,Bayam Hijau,250,g,https://www.sayurbox.com/product/bayam-hijau-bgcoihgm,2026-12-11,250 g
+Segari,bayam,primary,Bayam Hijau 250 gram,250,g,https://segari.id/p/bayam-hijau,2026-12-11,
+Segari,bayam,economy,Bayam Hijau Ekonomis,240,g,https://segari.id/p/bayam-hijau-ekonomis,2026-12-11,
+Astro,bayam,primary,Bayam Hijau Konvensional Astro Farm,200,g,https://www.astronauts.id/p/bayam-hijau-konvensional-astro-farm-200gram-3613,2026-12-11,
+Sayurbox,pakchoy,primary,Pak Choy,250,g,https://www.sayurbox.com/product/pak-choy-dosgjghg,2026-12-11,250 g
+Segari,pakchoy,primary,Pakcoy,225,g,https://segari.id/p/pakcoy,2026-12-11,
+Segari,pakchoy,economy,Pakcoy Ekonomis,245,g,https://segari.id/p/pakcoy-ekonomis-1,2026-12-11,
+Astro,pakchoy,primary,Pakcoy Konvensional Astro Farm,200,g,https://www.astronauts.id/p/pakcoy-konvensional-astro-farm-200gram-3628,2026-12-11,
+Sayurbox,selada,primary,Selada Keriting,250,g,https://www.sayurbox.com/product/selada-keriting-popvzxum,2026-12-11,250 g
+Sayurbox,selada,backup,Selada Romaine Kecil,250,g,https://www.sayurbox.com/product/selada-romaine-kecil-lktopxqx,2026-12-11,250 g
+Segari,selada,primary,Selada Hijau Keriting 250 gram,250,g,https://segari.id/p/selada-hijau-keriting,2026-12-11,
+Astro,selada,primary,Selada Romaine Konvensional Astro Farm,200,g,https://www.astronauts.id/p/selada-romaine-konvensional-astro-farm-200gram-22030,2026-12-11,
+Astro,selada,backup,Selada Keriting Hydroponic Astro Farm,200,g,https://www.astronauts.id/p/selada-keriting-hydroponic-astro-farm-200gram-3619,2026-12-11,
+Sayurbox,kangkung,primary,Kangkung,250,g,https://www.sayurbox.com/product/kangkung-kgjqessw,2026-12-11,250 g
+Segari,kangkung,primary,Kangkung,240,g,https://segari.id/p/kangkung,2026-12-11,
+Segari,kangkung,economy,Kangkung Ekonomis,250,g,https://segari.id/p/kangkung-ekonomis,2026-12-11,
+Astro,kangkung,primary,Kangkung Konvensional Astro Farm,200,g,https://www.astronauts.id/p/kangkung-konvensional-astro-farm-200gram-3625,2026-12-11,
+Sayurbox,jamur enoki,primary,Jamur Enoki Impor,1,pack,https://www.sayurbox.com/product/jamur-enoki-impor-byefoefi,2026-12-11,1 pack
+Astro,alpukat,primary,Alpukat Mentega Astro Farm 2-4 pcs,950,g,https://www.astronauts.id/p/alpukat-mentega-astro-farm-24-pcs-900-1000gram-6,2026-12-11,
+Astro,alpukat,economy,Alpukat Mentega Ekonomis Astro Farm 2-4 pcs,950,g,https://www.astronauts.id/p/alpukat-mentega-ekonomis-astro-farm-24-pcs-900-1000gram-44912,2026-12-11,
+Astro,alpukat,backup,Alpukat Mentega Astro Farm 1-2 pcs,450,g,https://www.astronauts.id/p/alpukat-mentega-astro-farm-12-pcs-400-500gram-44653,2026-12-11,
+Astro,brokoli,primary,Brokoli Import Astro Farm,300,g,https://www.astronauts.id/p/brokoli-import-astro-farm-300gram-22104,2026-12-11,
+Astro,brokoli,economy,Brokoli Ekonomis Astro Farm,250,g,https://www.astronauts.id/p/brokoli-ekonomis-astro-farm-250gram-36440,2026-12-11,
+Astro,jeruk makan,primary,Jeruk Medan Astro Farm 4-5 pcs,475,g,https://www.astronauts.id/p/jeruk-medan-astro-farm-45-pcs-450-500gram-190,2026-12-11,
+Astro,jeruk makan,economy,Jeruk Medan Ekonomis Astro Farm 4-5 pcs,475,g,https://www.astronauts.id/p/jeruk-medan-ekonomis-astro-farm-45-pcs-450-500gram-44827,2026-12-11,
+Segari,jeruk nipis,primary,Jeruk Nipis,240,g,https://segari.id/p/jeruk-nipis,2026-12-11,
+Segari,susu,primary,Greenfields Susu UHT Full Cream 950 ml,950,ml,https://segari.id/p/susu-greenfields-uht-full-cream-1-liter,2026-12-11,
+Segari,tomat,primary,Tomat Merah 250 gram,250,g,https://segari.id/p/tomat-merah-250-gram,2026-12-11,
+Segari,tomat,economy,Tomat Merah Ekonomis,475,g,https://segari.id/p/tomat-merah-ekonomis,2026-12-11,
+Sayurbox,beras,primary,Beras Topi Koki,5000,g,https://www.sayurbox.com/product/topi-koki-beras-pandan-wangi-ilirfpmo,2026-12-11,
+Sayurbox,beras,backup,Koala Madu Pandan Wangi Beras Putih,5000,g,https://www.sayurbox.com/product/beras-putih-koala-madu-5-kg-zzppmcbs,2026-12-11,
+Sayurbox,beras,backup,Sunmi Beras Pandan Wangi 5 kg,5000,g,https://www.sayurbox.com/product/sunmi-beras-pandan-wangi-5-kg-oopwsttx,2026-12-11,

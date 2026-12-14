@@ -1,0 +1,1009 @@
+<title>KVI Price Index</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@500;600&display=swap">
+<style>
+/* Layout: a page bar (period, view, items) over an answer-first summary, then a WBR table in its own wide card.
+   Down the table: All KVIs > department > CDT group > KVI; a KVI opens a panel beside the table with its items and prices.
+   Colours, one meaning each (light-mode hex in :root below): turquoise cheaper, coral dearer, orange promo,
+   indigo trend lines. Everything else is ink and cool greys. Type scale: 12, 13, 15, 18, 22 (26 for tile figures). */
+:root {
+  --page: #f4f6f9; --surface: #fbfcfd; --ink: #1f2633; --ink-2: #5b6576; --chrome: #8a94a3;
+  --grid: #e6e9ef; --axis: #c9cfd8; --ring: rgba(31,38,51,0.14); --wash: rgba(31,38,51,0.04); --selwash: rgba(31,38,51,0.055);
+  --cheap: #14a394; --cheap-soft: #aaddd8; --dear: #f25f5c; --dear-soft: #f8c5c5; --promo: #f58a07; --trend: #5468e8;
+  --font: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-head: "IBM Plex Sans Condensed", "IBM Plex Sans", system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --page: #0d1117; --surface: #161b22; --ink: #e6edf3; --ink-2: #9aa5b5; --chrome: #7d8796;
+  --grid: #2a313c; --axis: #3a4350; --ring: rgba(230,237,243,0.14); --wash: rgba(230,237,243,0.05); --selwash: rgba(230,237,243,0.06);
+  --cheap: #0e9283; --cheap-soft: #12514e; --dear: #e3524f; --dear-soft: #723436; --promo: #d47506; --trend: #6b7df0; color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --page: #0d1117; --surface: #161b22; --ink: #e6edf3; --ink-2: #9aa5b5; --chrome: #7d8796;
+  --grid: #2a313c; --axis: #3a4350; --ring: rgba(230,237,243,0.14); --wash: rgba(230,237,243,0.05); --selwash: rgba(230,237,243,0.06);
+  --cheap: #0e9283; --cheap-soft: #12514e; --dear: #e3524f; --dear-soft: #723436; --promo: #d47506; --trend: #6b7df0; color-scheme: dark; }
+
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--page); color: var(--ink); font-family: var(--font); font-size: 15px; line-height: 1.45; }
+/* the reading column is 1,120 px; the table card breaks out wider */
+.wrap { padding: 20px 16px 48px; display: grid; gap: 16px; }
+.wrap > * { width: 100%; max-width: 1120px; margin-inline: auto; min-width: 0; }
+.wrap > .wide { max-width: 1680px; }
+h1 { font-family: var(--font-head); font-weight: 600; font-size: 22px; letter-spacing: -0.01em; margin: 0; }
+h2 { font-family: var(--font-head); font-weight: 600; font-size: 15px; margin: 0; }
+.period-title { font-size: 18px; font-weight: 500; margin: 2px 0 0; }
+.sub { color: var(--ink-2); margin: 6px 0 0; max-width: 80ch; }
+.meta { color: var(--ink-2); font-size: 12px; margin: 4px 0 0; }
+a { color: inherit; text-decoration: none; }
+a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.ext { color: var(--ink-2); font-size: 12px; margin-left: 3px; }
+button { font: inherit; color: inherit; }
+button:focus-visible, a:focus-visible, summary:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+
+/* the page bar: every control that changes both the summary and the table, kept in view */
+.wrap > .bar { position: sticky; top: 0; z-index: 30; max-width: none; width: auto; margin-inline: -16px; padding: 8px 16px;
+               background: var(--page); border-bottom: 1px solid var(--grid); }
+.bar-in { max-width: 1120px; margin: 0 auto; display: flex; flex-wrap: wrap; gap: 8px 20px; align-items: center; }
+.ctl { display: inline-flex; align-items: center; gap: 8px; }
+.ctl-l { font-size: 12px; color: var(--ink-2); }
+.seg { display: inline-flex; border: 1px solid var(--ring); border-radius: 8px; overflow: hidden; background: var(--surface); }
+.seg button { font-size: 13px; border: 0; background: none; padding: 5px 12px; cursor: pointer; }
+.seg button + button { border-left: 1px solid var(--ring); }
+.seg button:hover { background: var(--wash); }
+.seg button[aria-pressed="true"] { background: var(--ink); color: var(--surface); font-weight: 600; }
+.seg button:disabled { color: var(--chrome); cursor: default; background: none; }
+.seg .plbl { font-weight: 600; min-width: 112px; text-align: center; }
+.seg .plbl::after { content: " ▾"; color: var(--ink-2); font-weight: 400; }
+.pick-wrap { position: relative; }
+/* the period picker: a calendar (days, or whole weeks) or a year of months; only periods with a run can be picked */
+.pop { position: absolute; top: calc(100% + 6px); left: 0; z-index: 40; width: 300px; padding: 10px; font-size: 13px;
+       background: var(--surface); border: 1px solid var(--ring); border-radius: 10px; box-shadow: 0 8px 24px rgba(0,0,0,0.14); }
+.cal-h { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; font-weight: 600; }
+.cal-h button { background: none; border: 1px solid var(--ring); border-radius: 6px; width: 28px; height: 28px; cursor: pointer; }
+.cal-h button:hover { background: var(--wash); }
+.cal-h button:disabled { color: var(--chrome); cursor: default; background: none; }
+.cal-row { display: grid; grid-template-columns: 34px repeat(7, 1fr); align-items: center; width: 100%; border-radius: 6px; }
+.cal-row.dow { font-size: 12px; color: var(--ink-2); text-align: center; }
+button.cal-row { background: none; border: 0; padding: 0; cursor: pointer; text-align: inherit; }
+button.cal-row:hover { background: var(--wash); }
+.cal-wk { font-size: 12px; color: var(--ink-2); padding-left: 4px; text-align: left; }
+.cal-d { text-align: center; padding: 6px 0; border-radius: 6px; color: var(--chrome); }
+.cal-d.has { color: var(--ink); font-weight: 600; }
+.cal-d.out { opacity: 0.45; }
+button.cal-d { background: none; border: 0; cursor: pointer; }
+button.cal-d:hover { background: var(--wash); }
+.cal-d.on, .cal-row.on { background: var(--ink); color: var(--surface); }
+.cal-row.on .cal-wk, .cal-row.on .cal-d { color: inherit; }
+.mgrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; }
+.mgrid button, .mgrid span { padding: 8px 0; text-align: center; border-radius: 6px; }
+.mgrid button { background: none; border: 0; font-weight: 600; cursor: pointer; }
+.mgrid button:hover { background: var(--wash); }
+.mgrid span { color: var(--chrome); }
+.mgrid .on { background: var(--ink); color: var(--surface); }
+.cal-note { font-size: 12px; color: var(--ink-2); margin: 8px 0 0; }
+.cal-latest { background: none; border: 0; padding: 0; margin-top: 6px; color: var(--ink); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.chip { font-size: 13px; border: 1px solid var(--ring); border-radius: 999px; padding: 4px 12px; background: var(--surface); cursor: pointer; }
+.chip:hover { background: var(--wash); }
+.chip[aria-pressed="true"] { background: var(--ink); color: var(--surface); border-color: var(--ink); font-weight: 600; }
+.chip .n { color: var(--ink-2); margin-left: 4px; font-weight: 400; }
+.chip[aria-pressed="true"] .n { color: inherit; opacity: 0.8; }
+.chip.box::before { content: ""; display: inline-block; width: 12px; height: 12px; border: 1.5px solid currentColor; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+.chip.box[aria-pressed="true"]::before { content: "✓"; font-size: 10px; line-height: 10px; text-align: center; }
+.btn { font-size: 13px; background: var(--surface); border: 1px solid var(--ring); border-radius: 8px; padding: 5px 12px; cursor: pointer; }
+.btn:hover { background: var(--wash); }
+
+.panel { background: var(--surface); border: 1px solid var(--ring); border-radius: 10px; min-width: 0; }
+.scroll { overflow-x: auto; }
+
+/* summary: the answer first, for the selected period */
+.summary { padding: 18px; display: grid; gap: 14px; }
+.summary > * { min-width: 0; }
+.headline { font-size: 18px; font-weight: 500; margin: 0; max-width: 72ch; text-wrap: pretty; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; }
+.tile { border: 1px solid var(--ring); border-radius: 8px; padding: 10px 12px; display: grid; gap: 2px; align-content: start; }
+.tile .k { font-size: 13px; color: var(--ink-2); }
+.tile .v { font-family: var(--font-head); font-size: 26px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.tile .v small { font-family: var(--font); font-size: 13px; font-weight: 400; color: var(--ink-2); margin-left: 4px; }
+.tile .d { font-size: 13px; color: var(--ink-2); }
+.tile .sp { margin-top: 6px; }
+.tile .sp .spark { margin: 0; }
+details.more > summary, details.method > summary { list-style: none; cursor: pointer; display: flex; gap: 8px; align-items: center;
+  padding: 6px 8px; margin-inline: -8px; border-radius: 6px; }
+details.more > summary::-webkit-details-marker, details.method > summary::-webkit-details-marker { display: none; }
+/* one chevron for every disclosure: a summary section, a table row */
+.car, details.more > summary::before, details.method > summary::before { content: ""; display: inline-block; flex: none; width: 7px; height: 7px; margin: 0 5px 2px 2px;
+  border-right: 2px solid var(--ink-2); border-bottom: 2px solid var(--ink-2); transform: rotate(-45deg); transition: transform 0.12s; }
+details.more[open] > summary::before, details.method[open] > summary::before, .tog[aria-expanded="true"] .car { transform: rotate(45deg); margin-bottom: 4px; }
+details.more > summary:hover, details.method > summary:hover { background: var(--wash); }
+details.more[open] > summary { margin-bottom: 6px; }
+.aside { margin: 0; font-size: 15px; color: var(--ink-2); }
+.aside b { color: var(--ink); font-weight: 600; }
+details.method { font-size: 13px; color: var(--ink-2); }
+details.method p { margin: 6px 0 0; max-width: 90ch; }
+/* Act on and the other summary tables: one row per KVI, one column per site; a cell is the unit price and one line */
+table.act { border-collapse: collapse; width: 100%; font-size: 13px; font-variant-numeric: tabular-nums; }
+.act th { font-size: 12px; font-weight: 600; color: var(--ink-2); text-align: left; padding: 4px 10px; border-bottom: 1px solid var(--axis); white-space: nowrap; }
+.act td { padding: 8px 10px; border-bottom: 1px solid var(--grid); vertical-align: top; min-width: 150px; max-width: 220px; }
+.act td.kvi { position: sticky; left: 0; background: var(--surface); min-width: 130px; font-weight: 600; }
+.act td.kvi .pill { margin-bottom: 3px; }
+.act .u { font-weight: 600; }
+.act small { display: block; color: var(--ink-2); font-size: 12px; line-height: 1.4; font-weight: 400; margin-top: 2px; }
+.act td.low { background: var(--selwash); }
+.act .ch { color: var(--ink); font-weight: 600; }
+.tag { display: inline-block; font-size: 12px; font-weight: 600; border-radius: 4px; padding: 0 6px; border: 1px solid var(--axis); color: var(--ink); white-space: nowrap; }
+.tag.promo { border: 1.5px solid var(--promo); }
+.tag.data { border-style: dashed; }
+
+/* the table card */
+.card-head { display: flex; flex-wrap: wrap; gap: 10px 20px; align-items: center; justify-content: space-between; padding: 12px 14px; border-bottom: 1px solid var(--grid); }
+.card-head .count { font-size: 12px; color: var(--ink-2); margin-left: 8px; }
+.card-tools { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; }
+table.wbr { border-collapse: collapse; width: 100%; font-size: 13px; font-variant-numeric: tabular-nums; }
+.wbr th, .wbr td { padding: 6px 10px; border-bottom: 1px solid var(--grid); white-space: nowrap; background-color: var(--surface); }
+.wbr thead th { font-size: 12px; font-weight: 600; color: var(--ink-2); text-align: right; vertical-align: bottom; }
+.wbr thead th:first-child { text-align: left; }
+.wbr th.grp { text-align: center; color: var(--ink); border-bottom: 1px solid var(--axis); }
+.wbr .gstart { border-left: 2px solid var(--axis); }
+.wbr thead th.col button { background: none; border: 0; cursor: pointer; padding: 2px 4px; border-radius: 4px; text-align: right; line-height: 1.3; color: var(--ink-2); font-weight: 600; }
+.wbr thead th.col button:hover { background: var(--wash); }
+.wbr thead th.col .rng { display: block; font-weight: 400; }
+.wbr thead th.sel button { color: var(--ink); }
+.wbr .sel { background-image: linear-gradient(var(--selwash), var(--selwash)); }
+.wbr thead th.sel { box-shadow: inset 0 -2px 0 var(--ink); }
+.wbr td { text-align: right; }
+.wbr td.name { text-align: left; position: sticky; left: 0; z-index: 1; min-width: 210px; max-width: 300px; white-space: normal; padding-left: calc(8px + var(--d, 0) * 18px); }
+.wbr thead th:first-child { position: sticky; left: 0; z-index: 3; }
+.wbr tr.l0 td { background-color: color-mix(in srgb, var(--ink) 3%, var(--surface)); font-weight: 600; }
+.wbr tr.l0 td.name { font-family: var(--font-head); font-size: 15px; }
+.wbr tr.grp td { font-weight: 500; }
+.wbr tr.click { cursor: pointer; }
+.wbr tr.click:hover td { background-color: color-mix(in srgb, var(--ink) 6%, var(--surface)); }
+.wbr tr.on td { background-color: color-mix(in srgb, var(--ink) 9%, var(--surface)); }
+.wbr tr.quiet td.name .lbl { color: var(--ink-2); }
+.wbr td.dcol, .wbr th.dcol { text-align: right; }
+.wbr td.trend, .wbr th.trend { text-align: center; padding-inline: 8px; }
+.wbr td.note, .wbr th.note { text-align: left; position: sticky; right: 0; z-index: 2; width: 260px; min-width: 260px; max-width: 260px; box-shadow: inset 1px 0 0 var(--axis); }
+.wbr td.note { color: var(--ink-2); white-space: normal; }
+.wbr td.note .clamp { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.wbr thead th.note { z-index: 3; }
+.tog { background: none; border: 0; cursor: pointer; padding: 0; text-align: left; display: inline-flex; gap: 4px; align-items: center; }
+.lbl.nocar { margin-left: 20px; }
+.lbl small { color: var(--ink-2); font-weight: 400; font-size: 12px; font-family: var(--font); margin-left: 6px; }
+.pill { display: inline-block; min-width: 52px; text-align: center; font-weight: 600; border-radius: 6px; padding: 1px 6px; color: var(--ink); }
+.pill.plain { background: transparent; font-weight: 500; }
+.dash { color: var(--ink-2); }
+.state { font-size: 12px; color: var(--ink-2); }
+.cell { display: inline-flex; align-items: center; justify-content: flex-end; gap: 4px; }
+.mk { font-size: 12px; color: var(--ink-2); }
+.tagg { font-size: 12px; line-height: 15px; font-weight: 600; border: 1.5px solid var(--promo); border-radius: 3px; padding: 0 3px; }
+.early { display: block; font-size: 12px; font-weight: 400; color: var(--ink-2); }
+/* change columns: delta pills, scaled to the column's own largest move */
+.ar.dear { color: var(--dear); } .ar.cheap { color: var(--cheap); }
+.dp { display: inline-block; border-radius: 5px; padding: 1px 6px; font-weight: 600; }
+.dp.dear { background: color-mix(in srgb, var(--dear-soft) 70%, transparent); } .dp.cheap { background: color-mix(in srgb, var(--cheap-soft) 70%, transparent); }
+.dz { color: var(--ink-2); }
+/* a KVI's panel: the comparison that makes the index, why, then every item cheapest first */
+.drawer { position: fixed; top: 0; right: 0; bottom: 0; width: min(460px, 100vw); z-index: 50; background: var(--surface); border-left: 1px solid var(--ring);
+          box-shadow: -8px 0 24px rgba(0,0,0,0.12); overflow-y: auto; font-size: 13px; }
+.dr-head { position: sticky; top: 0; z-index: 1; background: var(--surface); display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; padding: 16px 18px 12px; border-bottom: 1px solid var(--grid); }
+.dr-crumb { font-size: 12px; color: var(--ink-2); }
+.drawer h3 { font-family: var(--font-head); font-size: 22px; font-weight: 600; margin: 2px 0 0; }
+.drawer h3 small { font-family: var(--font); font-size: 13px; font-weight: 400; color: var(--ink-2); margin-left: 8px; }
+.dr-x { background: none; border: 1px solid var(--ring); border-radius: 8px; width: 32px; height: 32px; font-size: 18px; line-height: 1; cursor: pointer; flex: none; }
+.dr-x:hover { background: var(--wash); }
+.dr-body { padding: 16px 18px 24px; display: grid; gap: 14px; }
+.dr-top { display: flex; gap: 12px; align-items: flex-start; }
+.dr-top .pill { font-size: 15px; padding: 3px 8px; }
+.dr-say { font-size: 15px; font-weight: 600; }
+.dr-vs { color: var(--ink-2); margin: 3px 0 0; }
+.dr-why { margin: 0; padding-left: 18px; display: grid; gap: 4px; }
+.dr-why1 { margin: 0; }
+.nw { white-space: nowrap; }
+.drawer h4 { font-size: 13px; font-weight: 600; margin: 0 0 6px; }
+.dr-list { list-style: none; margin: 0; padding: 0; }
+.dr-list li, .dr-cols { display: grid; grid-template-columns: 76px 1fr 72px; column-gap: 12px; row-gap: 2px; padding: 8px 6px; border-bottom: 1px solid var(--grid); }
+.dr-cols { font-size: 12px; font-weight: 600; color: var(--ink-2); padding-top: 0; padding-bottom: 4px; border-bottom-color: var(--axis); align-items: end; }
+.dr-cols span:first-child, .dr-cols span:last-child { text-align: right; }
+.dr-list li.ours { background: var(--selwash); }
+.dr-list .u { font-weight: 600; text-align: right; font-variant-numeric: tabular-nums; }
+.dr-list .who { font-weight: 600; display: flex; gap: 6px; align-items: baseline; flex-wrap: wrap; }
+.dr-list .vs { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.dr-list .r2, .dr-list .r3 { grid-column: 2 / 4; color: var(--ink-2); }
+.dr-list .r3 { font-size: 12px; }
+.lowtag { font-size: 12px; font-weight: 400; border: 1px solid var(--axis); border-radius: 4px; padding: 0 5px; }
+.dr-spec, .dr-foot { margin: 0; color: var(--ink-2); font-size: 12px; }
+.dr-spec b { color: var(--ink); font-weight: 600; margin-right: 6px; }
+.spark { display: block; margin: 0 auto; overflow: visible; }
+
+.legend { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 12px; color: var(--ink-2); padding: 10px 14px; border-top: 1px solid var(--grid); align-items: center; }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+
+#tip { position: fixed; pointer-events: none; z-index: 40; background: var(--surface); color: var(--ink); border: 1px solid var(--ring); border-radius: 8px; padding: 8px 10px; font-size: 12px; box-shadow: 0 4px 16px rgba(0,0,0,0.14); max-width: 320px; white-space: normal; }
+#tip b { font-weight: 600; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+@media (max-width: 900px) { .wbr td.note, .wbr th.note { position: static; box-shadow: none; } }
+/* phone: the bar scrolls away, the name column stays narrow so the figures get the screen */
+@media (max-width: 560px) {
+  .wrap > .bar { position: static; }
+  .wbr th, .wbr td { padding: 6px 8px; }
+  .wbr td.name { min-width: 110px; max-width: 120px; padding-left: calc(4px + var(--d, 0) * 8px); }
+  .wbr tr:not(.l0) td.name .lbl small { display: none; }
+  .wbr td.note, .wbr th.note { width: 220px; min-width: 220px; max-width: 220px; }
+}
+</style>
+
+<div class="wrap">
+  <header>
+    <h1>KVI Price Index</h1>
+    <p class="period-title" id="periodTitle"></p>
+    <p class="sub">How Sayurbox's prices compare with Segari and Astro on key value items (KVIs). 100 = the same unit price as the cheapest competitor; below 100, Sayurbox is cheaper.</p>
+    <p class="meta" id="updated"></p>
+  </header>
+
+  <div class="bar" role="toolbar" aria-label="Period and items">
+    <div class="bar-in">
+      <div class="ctl"><span class="ctl-l">Period</span>
+        <div class="pick-wrap"><div class="seg"><button id="prevP" aria-label="Previous period">‹</button><button class="plbl" id="periodBtn" aria-haspopup="dialog" aria-expanded="false"></button><button id="nextP" aria-label="Next period">›</button></div>
+        <div class="pop" id="pop" role="dialog" aria-label="Pick a period" hidden></div></div></div>
+      <div class="ctl"><span class="ctl-l">View</span>
+        <div class="seg" id="viewSeg"><button data-v="day">Daily</button><button data-v="week">Weekly</button><button data-v="month">Monthly</button><button data-v="wbr">WBR</button></div></div>
+      <div class="ctl"><span class="ctl-l">Items</span>
+        <div class="seg" id="tierSeg"><button data-t="all">All</button><button data-t="reg">Regular</button><button data-t="eco">Economy</button></div>
+        <button class="chip box" id="gatedBtn" aria-pressed="true">Min-spend promos counted</button></div>
+    </div>
+  </div>
+
+  <section class="panel summary" id="summary" aria-label="Summary"></section>
+
+  <section class="panel wide">
+    <div class="card-head">
+      <div><h2 style="display:inline">Index by department and KVI</h2><span class="count" id="kviCount"></span></div>
+      <div class="card-tools">
+        <div class="ctl"><span class="ctl-l">Show</span>
+          <div class="seg" id="depthSeg"><button data-depth="dept">Departments</button><button data-depth="kvi">KVIs</button></div></div>
+        <div class="ctl" id="reviewChips"><span class="ctl-l">Only</span>
+          <button class="chip" data-g="act">Act on<span class="n"></span></button>
+          <button class="chip" data-g="watch">Watch<span class="n"></span></button>
+          <button class="chip" data-g="other">Not price issues<span class="n"></span></button></div>
+      </div>
+    </div>
+    <div class="scroll"><table class="wbr" id="wbr"></table></div>
+    <div class="legend" id="legend"></div>
+  </section>
+
+  <details class="method"><summary>How this is calculated</summary><p id="method"></p></details>
+</div>
+<div id="tip" hidden></div>
+<aside class="drawer" id="drawer" aria-label="KVI detail" hidden></aside>
+
+<script>
+const DATA = __DATA__;
+const SITES = ["Sayurbox", "Segari", "Astro"];
+const MONTHS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+// Items arrive compact (see build_dashboard.compact): [catalog index, price, list, gated, unit, backup, confidence, gate index].
+const note = i => i == null ? "" : DATA.notes[i];                // notes are stored once and referred to by number
+for (const d of DATA.days) for (const k in d.keywords) {
+  const x = d.keywords[k];
+  x.weak = note(x.weak); x.gate_note = note(x.gate_note);
+  if (x.cheap) for (const t in x.cheap) x.cheap[t] = note(x.cheap[t]);
+  x.items = (x.items || []).map(a => { const c = DATA.catalog[a[0]];
+    return { site: c[0], name: c[1], chip: c[2], pack: c[3], url: c[4], economy: !!c[5], price: a[1], list: a[2], gated: a[3],
+             unit0: a[4], gunit: a[3] != null && a[1] ? a[4] * a[3] / a[1] : null,
+             get unit() { return itemSet.gated && this.gunit != null ? this.gunit : this.unit0; },    // per unit, at the price the Items setting counts
+             backup: !!a[5], confidence: a[6], gate: a[7] == null ? "" : DATA.gates[a[7]] }; });
+}
+const ALL_DAYS = DATA.days, kws = Object.keys(DATA.kvi);
+const EARLY_BEFORE = DATA.early_before || "";   // runs before this came from an earlier version of the tool
+function isoWeek(s) { const d = new Date(s + "T00:00:00Z"); const day = (d.getUTCDay() + 6) % 7; d.setUTCDate(d.getUTCDate() - day + 3);
+  const y = d.getUTCFullYear(), w = 1 + Math.round(((d - Date.UTC(y, 0, 4)) / 864e5 - 3 + ((new Date(Date.UTC(y, 0, 4)).getUTCDay() + 6) % 7)) / 7);
+  const mon = new Date(s + "T00:00:00Z"); mon.setUTCDate(mon.getUTCDate() - day); return { key: `${y}-W${w}`, w, mon }; }
+// A week or month column takes, for each keyword, its latest reading in that period, and the sites whose delivery
+// location any of its runs could not verify.
+function rollUp(keyOf, labelOf) {
+  const groups = new Map(); ALL_DAYS.forEach(d => { const k = keyOf(d.date); if (!groups.has(k)) groups.set(k, []); groups.get(k).push(d); });
+  return [...groups.values()].map(ds => {
+    const last = ds[ds.length - 1], keywords = {};
+    ds.forEach(d => Object.entries(d.keywords).forEach(([k, v]) => {   // later days win, but only with data
+      if (v.status !== "none" || !keywords[k]) keywords[k] = v; }));
+    const detail = ds.some(d => d.detail !== false);
+    const { label, range } = labelOf(last.date);
+    return { key: keyOf(last.date), date: last.date, run: last.run, mode: last.mode, unverified: [...new Set(ds.flatMap(d => d.unverified || []))].sort(), keywords, detail,
+             label, range, sublabel: `${range} · ${ds.length} day${ds.length > 1 ? "s" : ""}` };
+  });
+}
+const fmtDay = x => `${x.getUTCDate()} ${MONTHS[x.getUTCMonth()]}`;
+const fmtRange = (a, b) => a.getUTCMonth() === b.getUTCMonth() ? `${a.getUTCDate()}–${fmtDay(b)}` : `${fmtDay(a)}–${fmtDay(b)}`;
+function weekColumns() {
+  return rollUp(s => isoWeek(s).key, s => { const { w, mon } = isoWeek(s); const sun = new Date(mon); sun.setUTCDate(sun.getUTCDate() + 6);
+    return { label: `Week ${w}`, range: fmtRange(mon, sun) }; });
+}
+function monthColumns() {
+  const current = ALL_DAYS.length ? ALL_DAYS[ALL_DAYS.length - 1].date.slice(0, 7) : "";
+  return rollUp(s => s.slice(0, 7), s => ({ label: `${MONTHS[+s.slice(5, 7) - 1]} ${s.slice(0, 4)}`,
+                                            range: s.slice(0, 7) === current ? "month to date" : "whole month" }));
+}
+let view = "wbr", days = [], groups = [{ label: null, n: 0, delta: "Δ vs previous" }];
+const WINDOW = { day: 14, week: 13, month: 12 };            // the columns a view shows, ending at the picked period
+function withPrev(list) { list.forEach((d, i) => { d._prev = list[i - 1] || null; }); return list; }
+// Every column each view can show, oldest first. A view shows a window of them ending at endAt[view] (null: the latest);
+// the WBR uses endAt.week, and its months end at that week's month.
+const cols = { day: withPrev(ALL_DAYS.map(d => ({ ...d, key: d.date }))), week: withPrev(weekColumns()), month: withPrev(monthColumns()) };
+const colAt = { day: new Map(), week: new Map(), month: new Map() };
+for (const v in cols) cols[v].forEach((c, i) => colAt[v].set(c.key, i));
+const endAt = { day: null, week: null, month: null };
+document.getElementById("updated").textContent = `Updated ${DATA.built_at}` +
+  (ALL_DAYS.length ? ` · data from ${+ALL_DAYS[0].date.slice(8)} ${MONTHS[+ALL_DAYS[0].date.slice(5, 7) - 1]} ${ALL_DAYS[0].date.slice(0, 4)}` : "");
+document.getElementById("method").textContent = "Index for a KVI = Sayurbox's lowest unit price (per 100 g, per piece or per 100 ml) / the lowest competitor unit price × 100, " +
+  "comparing items of the same variant and pack-size band. Economy items count on both sides; \"regular items only\" leaves them out on both sides. " +
+  "By default a promo price that needs a minimum basket (gated price) counts, on both sides; switch off Min-spend promos in the bar to leave it out. " +
+  "Department and overall figures are simple averages of the KVI indexes. 100 to 105 counts as parity. " +
+  `A week or month column takes each KVI's latest reading in that period. ${ALL_DAYS.length} days with a complete run on this page, which carries the last 13 months at most; every column is recomputed with today's rules.`;
+const cats = [...new Set(kws.map(k => DATA.kvi[k].category))];
+const kwsOf = c => kws.filter(k => DATA.kvi[k].category === c);
+const groupOf = k => DATA.kvi[k].group || DATA.kvi[k].category;
+const groupsOf = c => [...new Set(kwsOf(c).map(groupOf))];
+const hasGroups = c => groupsOf(c).some(g => g !== c);   // the CDT group level shows only where it adds something
+const dayLabel = d => d.label || `${+d.date.slice(8)} ${MONTHS[+d.date.slice(5, 7) - 1]}`;
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const avg = a => { const v = a.filter(x => x != null); return v.length ? v.reduce((s, x) => s + x, 0) / v.length : null; };
+const rp = v => v == null ? "–" : "Rp " + Math.round(v).toLocaleString("en-US");
+const DASH = '<span class="dash">–</span>';
+let sel = 0;
+const open = new Set();                                    // open tree rows (departments, groups)
+let panelKvi = null;                                     // the KVI whose panel is open
+let depth = "dept";                                        // the Show setting; null once rows are toggled by hand
+
+// ---------------------------------------------------------------- colour: only values outside 95 to 105 are coloured
+const DEAR = 105, CHEAP = 95;                              // more than 5% above / below the cheapest competitor
+function mix(a, b, t) { const p = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)); const [x, y] = [p(a), p(b)];
+  return "#" + x.map((v, i) => Math.round(v + (y[i] - v) * t).toString(16).padStart(2, "0")).join(""); }
+function indexCell(v) {                                    // a KVI's index: a pill, tinted only outside 95 to 105
+  if (v == null) return DASH;
+  if (v >= CHEAP && v <= DEAR) return `<span class="pill plain">${v.toFixed(1)}</span>`;
+  const dear = v > DEAR, t = dear ? Math.min((v - DEAR) / 30, 1) : Math.min((CHEAP - v) / 20, 1);
+  const bg = mix(css(dear ? "--dear-soft" : "--cheap-soft"), css(dear ? "--dear" : "--cheap"), 0.8 * t);
+  return `<span class="pill" style="background:${bg}">${v.toFixed(1)}</span>`;
+}
+function plainIndex(v) { return v == null ? DASH : v.toFixed(1); }   // department and total rows: the figure alone; colour is for KVIs
+
+// A cell with no index says why, in words: we have no comparable item, this run could not read ours, nobody sells it.
+function stateCell(status, tip) {
+  const t = tip ? ` data-tip="${esc(esc(tip))}"` : "";
+  const text = { gap: "No Sayurbox item", nodata: "Not read", nocomp: "No competitor item", ok: "Units differ" }[status];
+  return text ? `<span class="state"${t}>${text}</span>` : DASH;
+}
+function gapTip(d, k, economy) {
+  const c = d.keywords[k]?.cheap?.[economy == null ? "all" : economy ? "eco" : "reg"];
+  return c ? `Competitors sell ${economy ? "an economy " : ""}${k} and Sayurbox has no comparable item. Cheapest: ${c}` : "";
+}
+
+// ---------------------------------------------------------------- data helpers
+const K = (d, k) => d.keywords[k] || null;
+// Every index on the page follows the Items setting: All, Regular or Economy; min-spend promos count on both sides
+// when switched on (the default).
+const itemSet = { reg: false, eco: false, gated: true };
+const tier = () => itemSet.reg === itemSet.eco ? "all" : itemSet.reg ? "reg" : "eco";
+const FIELD = { all: ["index", "gated"], reg: ["regular", "gated_regular"], eco: ["economy", "gated_economy"] };
+const idx = x => x?.[FIELD[tier()][itemSet.gated ? 1 : 0]];
+// A KVI's coverage for the picked items: [status, why it has no figure, tier for gapTip (null = both)]
+function tierStatus(x) {
+  const t = tier();
+  return t === "reg" ? [x?.reg_status, x?.miss, false] : t === "eco" ? [x?.eco_status, x?.eco_miss, true] : [x?.status, x?.miss, null];
+}
+const itemsLabel = () => ({ all: "All items", reg: "Regular items", eco: "Economy items" })[tier()] + (itemSet.gated ? "" : ", without min-spend promos");
+const itemsDefault = () => tier() === "all" && itemSet.gated;
+const regIdx = x => x?.[FIELD.reg[itemSet.gated ? 1 : 0]];                 // regular items only, at the same gated setting
+const gOn = i => itemSet.gated && i?.gunit != null;                         // this item is counted at its min-spend price
+const OUR = SITES[0], BIG_MOVE = 10;                       // index points: a move this big is named in the KVI's comment
+const period = () => ({ day: "run", week: "week", month: "month" })[view] || "period";
+const plural = (n, w) => `${n} ${w}${n === 1 ? "" : "s"}`;
+function dearFor(d, k, th = DEAR) { let n = 0; while (d && idx(K(d, k)) > th) { n++; d = d._prev; } return n; }   // columns in a row above th
+// Did the item behind the index change since the previous column (our cheapest or the cheapest competitor's)?
+// Then a move is about a different item, not a price change.
+function driverChanged(d, k) {
+  const x = K(d, k), p = d._prev && K(d._prev, k);
+  if (!x || !p) return false;
+  if (!x.items?.length || !p.items?.length) return !!(p.sig && x.sig && p.sig !== x.sig);
+  const key = (y, ours) => { const c = cheapest(y.items.filter(i => (i.site === OUR) === ours)); return c ? itemKey(c) : ""; };
+  return key(x, true) !== key(p, true) || key(x, false) !== key(p, false);
+}
+// The summary group a KVI falls in for a column, the same rules as the summary's lists:
+// "act" more than 15% dearer on price, "watch" 5% to 15% dearer on price, "other" (Not price issues) an index that rests
+// on a substitute or an uncertain read of ours, or no index although someone sells it; "" for the rest (cheaper or at parity).
+function reviewOf(d, k) {
+  const x = K(d, k), v = idx(x), st = tierStatus(x)[0];
+  if (!x) return "";
+  if (v != null) return ourSide(x) ? "other" : v > ATTN ? "act" : v > DEAR ? "watch" : "";
+  return ["gap", "nodata", "ok"].includes(st) ? "other" : "";        // ok without an index: the units cannot be compared
+}
+const review = new Set();                                  // the Only chips; none pressed shows every KVI
+let attn = new Set(), shown = new Set(), scrollLatest = true;  // attn: in any summary group (comment, not quiet); shown: in a pressed one
+const itemKey = i => `${i.site}|${i.name}|${i.chip}|${i.pack}`;
+function tierItems(d, k, eco) { return (K(d, k)?.items || []).filter(i => i.economy === eco); }
+function cheapest(items) { return items.reduce((m, i) => !m || i.unit < m.unit ? i : m, null); }
+// Two flags on a KVI cell; everything else is said in words in the comment and the detail row.
+function flags(d, k) {
+  const x = K(d, k) || {}, out = [];
+  if (x.weak) out.push({ mk: "●", tip: "Rests on a backup item or an uncertain read: " + x.weak });
+  if (x.gate_note) out.push({ tag: "G", tip: "Min-spend promo counted: " + x.gate_note });
+  return out;
+}
+const flagHtml = fs => fs.map(f => f.tag ? `<span class="tagg" data-tip="${esc(esc(f.tip))}">${f.tag}</span>` : `<span class="mk" data-tip="${esc(esc(f.tip))}">${f.mk}</span>`).join("");
+// What changed in the items compared since the previous column, in words (the detail row)
+function changedText(d, k) {
+  const x = K(d, k), p = d._prev && K(d._prev, k);
+  if (!x || !p || !p.sig || !x.sig || p.sig === x.sig) return "";
+  if (p.items?.length && x.items?.length) {
+    const before = new Set(p.items.map(itemKey)), added = x.items.filter(i => !before.has(itemKey(i)));
+    return added.length ? `New items compared since ${dayLabel(d._prev)}: ${added.map(i => `${i.name.startsWith(i.site) ? "" : i.site + " "}${i.name} ${i.pack}`).join("; ")}` : "";
+  }
+  return `The items compared changed since ${dayLabel(d._prev)}`;
+}
+// Summary tiles: the change against the previous column, the arrow coloured by direction, the figure in ink
+function tileDelta(a, b, kind) {
+  if (a == null || b == null) return DASH;
+  const x = b - a;
+  if (kind === "count") return x === 0 ? "0" : `${x > 0 ? "+" : "−"}${Math.abs(x)}`;
+  if (Math.abs(x) < 0.05) return "0.0";
+  return `<span class="ar ${x > 0 ? "dear" : "cheap"}">${x > 0 ? "▲" : "▼"}</span> ${Math.abs(x).toFixed(1)}`;
+}
+// Table change columns: delta pills. The biggest moves in a column (half its largest move or more, and at least 5 points)
+// get a soft pill, middling ones (1 point or more) a coloured arrow, small ones stay muted.
+const deltaOf = vals => { const [a, b] = [vals[vals.length - 2], vals[vals.length - 1]]; return a == null || b == null ? null : b - a; };
+function deltaCell(x, max) {
+  if (x == null) return DASH;
+  if (Math.abs(x) < 0.05) return '<span class="dz">0.0</span>';
+  const c = x > 0 ? "dear" : "cheap", s = `<span class="ar ${c}">${x > 0 ? "▲" : "▼"}</span> ${Math.abs(x).toFixed(1)}`;
+  if (Math.abs(x) >= Math.max(0.5 * max, MOVED)) return `<span class="dp ${c}">${s}</span>`;
+  if (Math.abs(x) >= 1) return s;
+  return `<span class="dz">${x > 0 ? "▲" : "▼"} ${Math.abs(x).toFixed(1)}</span>`;
+}
+
+// ---------------------------------------------------------------- comments: the one thing to review on a row, for the selected column
+const ATTN = 115, MOVED = 5;                               // more than 15% above the cheapest competitor; index points moved since the previous column
+const cap = t => t ? t[0].toUpperCase() + t.slice(1) : "";
+const who = i => `${i.site} ${i.name}`;
+// Why an index sits above parity: who undercuts us, and whether that is an economy line we lack or a promo.
+function aboveNote(index, th, ecoGap, regular) {
+  let t = `${Math.round(index - 100)}% above ${th ? who(th) : "the cheapest competitor"}`;
+  if (th?.economy && ecoGap) t += `, an economy item we do not have${regular != null ? ` (regular items only: ${regular.toFixed(1)})` : ""}`;
+  else if (gOn(th)) t += `, with a min-spend promo (${th.gate})`;
+  else if (th?.list && th.list > th.price) t += `, on promo from ${rp(th.list)}`;
+  return t;
+}
+// The comment on a KVI row: one short clause, only when the KVI is in a summary group (Act on, Watch, Not price issues).
+// The full story is in its detail row (kwDetail).
+const kwNote = (d, k) => attn.has(k) ? kwNoteRaw(d, k) : "";   // only KVIs in a summary group get a comment
+function kwNoteRaw(d, k) {
+  const x = K(d, k), v = idx(x);
+  if (!x) return "";
+  if (x.status === "gap") return "No Sayurbox item";
+  if (x.status === "nodata") return "Not read: " + (x.miss ? x.miss.replace(/^\w+: /, "").split(" (")[0] : "our item");
+  if (v == null) return x.status === "ok" ? "No index: the units cannot be compared" : "No index";
+  const th = cheapest((x.items || []).filter(i => i.site !== OUR)), parts = [];
+  if (v > DEAR) parts.push(`+${(v - 100).toFixed(0)}% vs ${th ? th.site : "cheapest"}` +
+    (tier() === "all" && th?.economy && x.eco_status === "gap" ? ", economy item we lack" : gOn(th) ? ", their min-spend promo" : promoOff(th) ? `, their promo ${promoOff(th)}% off` : "") +
+    (ourSide(x) === "sub" ? ", our usual item unavailable" : ""));
+  const pv = d._prev ? idx(K(d._prev, k)) : null;
+  if (pv != null && Math.abs(v - pv) >= BIG_MOVE) parts.push(`${v > pv ? "+" : "−"}${Math.abs(v - pv).toFixed(1)} vs ${dayLabel(d._prev)}${driverChanged(d, k) ? " (item changed)" : ""}`);
+  return cap(parts.join("; "));
+}
+function kwDetail(d, k) {
+  const x = K(d, k); if (!x) return "";
+  if (x.status === "gap") return "No Sayurbox item" + (x.cheap?.all ? `; cheapest is ${x.cheap.all}` : "");
+  if (x.status === "nodata") return "Our item was not read this run" + (x.miss ? `: ${x.miss.replace(/^\w+: /, "")}` : "");
+  const v = idx(x); if (v == null) return "";
+  const theirs = y => cheapest(y.items.filter(i => i.site !== "Sayurbox")), ours = y => cheapest(y.items.filter(i => i.site === "Sayurbox"));
+  const th = theirs(x), parts = [];
+  if (v > ATTN) parts.push(aboveNote(v, th, x.eco_status === "gap", regIdx(x)));
+  const p = d._prev && K(d._prev, k);
+  const pv = idx(p);
+  if (pv != null && Math.abs(v - pv) >= MOVED) {
+    const pth = theirs(p), o = ours(x), po = ours(p);
+    const rel = (a, b) => a && b ? Math.abs(a.unit / b.unit - 1) : 0;          // the side whose price moved more is the reason
+    const why = parts.length ? ""                                               // already long: the move alone
+      : rel(o, po) > rel(th, pth) ? (itemKey(o) !== itemKey(po) ? ` (our cheapest was ${po.name} at ${rp(po.unit)}, now ${o.name} at ${rp(o.unit)})` : ` (our price ${rp(po.unit)} to ${rp(o.unit)})`)
+      : rel(th, pth) > 0 ? (itemKey(th) !== itemKey(pth) ? ` (cheapest competitor was ${who(pth)} at ${rp(pth.unit)}, now ${who(th)} at ${rp(th.unit)})` : ` (${th.site} ${rp(pth.unit)} to ${rp(th.unit)})`) : "";
+    parts.push(`${v > pv ? "up" : "down"} ${Math.abs(v - pv).toFixed(1)} from ${dayLabel(d._prev)}${why}`);
+  }
+  const other = x?.[FIELD[tier()][itemSet.gated ? 0 : 1]];                  // the same index at the other gated setting
+  if (!parts.length && other != null && Math.abs(other - v) > MOVED) parts.push(`${other.toFixed(1)} ${itemSet.gated ? "without" : "with"} min-spend promos`);
+  if (!parts.length && x.weak) parts.push("low confidence: " + x.weak);
+  return cap(parts.join("; "));
+}
+// A parent row says how many KVIs under it are more than 5% dearer, then names the ones to open first:
+// the dearest, then the ones with no index. Once per row, for the selected column.
+function rollNote(d, ks) {
+  const w = ks.filter(k => idx(K(d, k)) != null), n = w.filter(k => idx(K(d, k)) > DEAR).length;
+  const hot = ks.map(k => [k, K(d, k) || {}]).filter(([, x]) => ["gap", "nodata"].includes(tierStatus(x)[0]) || idx(x) > ATTN)
+    .sort((a, b) => (idx(b[1]) ?? -1) - (idx(a[1]) ?? -1));
+  const say = ([k, x]) => idx(x) != null ? `${k} ${idx(x).toFixed(1)}` : `${k} (${tierStatus(x)[0] === "gap" ? "gap" : "no data"})`;
+  const names = hot.slice(0, 3).map(say).join(", ") + (hot.length > 3 ? `, +${hot.length - 3} more` : "");
+  return (w.length > 1 ? `${n} of ${w.length} dearer` : "") + (names ? (w.length > 1 ? ": " : "") + names : "");
+}
+
+// ---------------------------------------------------------------- rows: All KVIs > department > CDT group > KVI; each {id, parent, depth, label, values[], cls, kvi?, note(d)}
+function buildRows() {
+  const rows = [];
+  const add = r => { rows.push(r); return r; };
+  add({ id: "sum", parent: null, depth: 0, cls: "l0 sum", label: `All KVIs <small>${itemsDefault() ? "" : itemsLabel().toLowerCase() + ", "}average of KVI indexes</small>`,
+        values: days.map(d => avg(kws.map(k => idx(K(d, k))))),
+        cellTip: days.map(d => `Average of ${kws.filter(k => idx(K(d, k)) != null).length} of ${kws.length} KVIs with an index on ${dayLabel(d)}`),
+        note: d => rollNote(d, kws) });
+  for (const c of cats) {
+    add({ id: "c:" + c, parent: null, depth: 0, cls: "l0", label: esc(c), values: days.map(d => avg(kwsOf(c).map(k => idx(K(d, k))))), hasKids: true,
+          note: d => rollNote(d, kwsOf(c)) });
+    for (const g of groupsOf(c)) {                         // each group row, then its KVIs under it
+      const gk = kwsOf(c).filter(k => groupOf(k) === g);   // in kvi_list.md order: most important to the basket first
+      const gd = hasGroups(c) && gk.length > 1 ? 1 : 0;    // a group of one KVI would repeat it: the KVI sits right under the department
+      if (gd) add({ id: `g:${c}|${g}`, parent: "c:" + c, depth: 1, cls: "grp", ks: gk, label: `${esc(g)}<small>${gk.length} KVIs</small>`,
+            values: days.map(d => avg(gk.map(k => idx(K(d, k))))), hasKids: true,
+            cellTip: days.map(d => `Average of ${gk.filter(k => idx(K(d, k)) != null).length} of ${gk.length} KVIs with an index: ${gk.map(esc).join(", ")}`) });
+      for (const k of gk) {
+        const info = DATA.kvi[k];
+        add({ id: "k:" + k, parent: gd ? `g:${c}|${g}` : "c:" + c, depth: 1 + gd, cls: "kw", kvi: k, label: `${esc(k)}<small>${esc(info.unit)}</small>`,
+              note: d => kwNote(d, k), noteTip: d => kwDetail(d, k),
+              values: days.map(d => idx(K(d, k)) ?? null), extra: days.map(d => flagHtml(flags(d, k))),
+              status: days.map(d => { const [st, miss, t] = tierStatus(K(d, k));
+                return [st, st === "gap" ? gapTip(d, k, t) : miss ? "We sell it, but this run could not read it: " + miss : ""]; }),
+              cellTip: days.map(d => { const x = K(d, k); return x ? `<b>${esc(k)}</b> · ${dayLabel(d)}<br>Index ${x.index ?? "–"} · regular ${x.regular ?? "–"} · economy ${x.economy ?? "–"}${[x.gated, x.gated_regular, x.gated_economy].some((v, i) => v != null && v !== [x.index, x.regular, x.economy][i]) ? `<br>With min-spend promos ${x.gated ?? "–"} · regular ${x.gated_regular ?? "–"} · economy ${x.gated_economy ?? "–"}` : ""}` : ""; }) });
+      }
+    }
+  }
+  return rows;
+}
+let ROWS = buildRows();
+const kids = id => ROWS.filter(r => r.parent === id);
+// Hidden by the Only chips: a KVI in no pressed group, and a group with no such KVI.
+const filtered = r => review.size > 0 && (r.kvi ? !shown.has(r.kvi) : r.ks ? !r.ks.some(k => shown.has(k)) : false);
+function visible(r) {
+  if (filtered(r)) return false;
+  for (let p = r.parent; p; ) { const pr = ROWS.find(x => x.id === p); if (!open.has(p) || filtered(pr)) return false; p = pr.parent; }
+  return true;
+}
+
+// ---------------------------------------------------------------- a KVI's panel: where it stands, the spec, and every item compared, once each
+// Pack sizes from 1,000 g or 1,000 ml up read in kg or L.
+function packText(p) {
+  const m = String(p ?? "").match(/^\s*([\d.]+)\s*([a-zA-Z]+)\s*$/); if (!m) return String(p ?? "");
+  const n = +m[1], u = m[2].toLowerCase();
+  return u === "g" && n >= 1000 ? `${+(n / 1000).toFixed(2)} kg` : u === "ml" && n >= 1000 ? `${+(n / 1000).toFixed(2)} L` : String(p);
+}
+// Does the product name already state the pack ("… 5 kg" for 5000 g, "… 100 gram" for 100 g)? Then the pack is not repeated.
+function packInName(i) {
+  const m = String(i.pack ?? "").match(/^\s*([\d.]+)\s*([a-zA-Z]+)\s*$/); if (!m) return false;
+  const n = +m[1], u = m[2].toLowerCase(), name = i.name.toLowerCase().replace(/\s+/g, "");
+  const forms = u === "g" ? [`${n}g`, `${n}gr`, `${n}gram`, `${n / 1000}kg`] : u === "ml" ? [`${n}ml`, `${n / 1000}l`, `${n / 1000}liter`] : [`${n}${u}`, `${n}butir`, `isi${n}`];
+  return forms.some(f => new RegExp(`(^|[^\\d.,])${f.replace(".", "\\.")}(?![a-z])`).test(name));
+}
+// "Matches ours" (a heuristic on names): a competitor item shares a distinctive word with one of ours, usually a brand
+// (Topi Koki, Kim's), an origin (Berastagi) or a variety (Crimson). Site names, the KVI's own words, its spec's words and
+// generic grocery words do not count. It cannot tell varieties of one brand apart.
+const GENERIC = new Set("sayurbox segari astro farm value ekonomis hemat premium organik organic lokal local impor import segar fresh frozen beku pack isi kemasan gram kg ml pcs butir ikat ekor liter dan utuh kulit potong iris besar kecil super grade kelapa cair manis".split(" "));
+const words = t => String(t || "").toLowerCase().replace(/['’]/g, "").split(/[^a-z0-9]+/).filter(w => w.length > 2 && !/^\d/.test(w));
+function brandWords(name, k) { const skip = new Set([...words(k), ...words(DATA.kvi[k].spec)]); return words(name).filter(w => !GENERIC.has(w) && !skip.has(w)); }
+function sharedWords(i, ours, k) { const b = new Set(brandWords(i.name, k)); return [...new Set(ours.flatMap(o => brandWords(o.name, k).filter(w => b.has(w))))]; }
+// An option label is shown only when it adds something (not the product name again, not the pack size again).
+const chipShown = i => i.chip && !i.chip.toLowerCase().includes(i.name.toLowerCase()) && i.chip.replace(/\s/g, "").toLowerCase() !== String(i.pack).replace(/\s/g, "").toLowerCase();
+// The panel answers three things in order: how the index is made (our cheapest against their cheapest), why it is
+// where it is, and every item compared, cheapest first. Each fact is said once.
+function panelHtml(d, k) {
+  const x = K(d, k), info = DATA.kvi[k], g = itemSet.gated ? 1 : 0, f = v => v == null ? "–" : v.toFixed(1), unit = esc(x?.unit_label || info.unit);
+  const crumb = [info.category, ![info.category.toLowerCase(), k.toLowerCase()].includes(groupOf(k).toLowerCase()) ? groupOf(k) : ""].filter(Boolean).map(esc).join(" · ");
+  let h = `<div class="dr-head"><div><div class="dr-crumb">${crumb} · ${esc(dayLabel(d))}${itemsDefault() ? "" : ` · ${esc(itemsLabel())}`}</div><h3>${esc(k)}<small>${unit}</small></h3></div>` +
+          `<button class="dr-x" id="drClose" aria-label="Close">×</button></div><div class="dr-body">`;
+  if (!x) return h + `<p class="dr-vs">No reading for ${esc(dayLabel(d))}.</p></div>`;
+  const t = tier(), items = (x.items || []).filter(i => t === "all" || i.economy === (t === "eco"));
+  const o = cheapest(items.filter(i => i.site === OUR)), th = cheapest(items.filter(i => i.site !== OUR)), v = idx(x);
+  const name = i => `${i.site} ${i.name.startsWith(i.site) ? i.name.slice(i.site.length).trim() : i.name}`;
+  // 1. how the index is made
+  const say = v == null ? cap(kwDetail(d, k) || kwNoteRaw(d, k) || "No index")
+    : Math.abs(v - 100) < 0.05 ? "Same price as the cheapest competitor"
+    : `${Math.abs(v - 100).toFixed(1)}% ${v > 100 ? "above" : "below"} the cheapest competitor`;
+  const vs = o && th ? `Ours ${rp(o.unit)} ${unit} against ${esc(name(th))} ${rp(th.unit)}${th.economy ? " (economy)" : ""}` : "";
+  h += `<div class="dr-top">${indexCell(v)}<div><div class="dr-say">${esc(say)}</div>${vs ? `<p class="dr-vs">${vs}</p>` : ""}</div></div>`;
+  // 2. why: the kind of gap, our side, a move since the previous column
+  const why = [];
+  if (v != null && th) {
+    if (t === "all" && th.economy && !o?.economy && x.eco_status === "gap") why.push(`${th.site}'s cheapest is an economy item and we have no economy ${k}. On regular items only the index is ${f(regIdx(x))}.`);
+    else if (gOn(th)) why.push(`${th.site}'s price needs a minimum basket (${th.gate}). Without min-spend promos the index is ${f(x[FIELD[t][0]])}.`);
+    else if (promoOff(th)) why.push(`${th.site}'s price is a promo, ${promoOff(th)}% off ${rp(th.list)}.`);
+  }
+  if (ourSide(x) === "sub") why.push("Our usual item was unavailable, so a backup item is compared.");
+  else if (ourSide(x) === "unsure") why.push("Our price read is uncertain.");
+  const pv = d._prev ? idx(K(d._prev, k)) : null;
+  if (v != null && pv != null && Math.abs(v - pv) >= MOVED) why.push(`${v > pv ? "Up" : "Down"} ${Math.abs(v - pv).toFixed(1)} from ${dayLabel(d._prev)}${driverChanged(d, k) ? ", because a different item is now the cheapest on one side" : ""}.`);
+  if (why.length === 1) h += `<p class="dr-why1">${esc(why[0])}</p>`;
+  else if (why.length) h += `<ul class="dr-why">${why.map(w => `<li>${esc(w)}</li>`).join("")}</ul>`;
+  // 3. every item compared, cheapest first; ours shaded; each competitor item says where ours stands against it
+  if (!items.length) h += `<p class="dr-vs">${d.detail === false ? `Item detail is kept for the last ${DATA.detail_days} days and for each week's and month's readings.` : "No items were read in this period."}</p>`;
+  else {
+    h += `<div><h4>Every item compared, cheapest first</h4><div class="dr-cols"><span>Unit price, ${unit}</span><span>Site and item</span>` +
+         `<span data-tip="${esc(esc("Our cheapest unit price against this item's. ▲ we are dearer, ▼ we are cheaper"))}">Ours vs this</span></div><ul class="dr-list">`;
+    const ourItems = items.filter(i => i.site === OUR);
+    for (const i of [...items].sort((a, b) => a.unit - b.unit)) {
+      const ours = i.site === OUR, rel = o && !ours ? (o.unit / i.unit - 1) * 100 : null;
+      const vsTxt = rel == null ? "" : Math.abs(rel) < 0.05 ? "0.0%" : `<span class="ar ${rel > 0 ? "dear" : "cheap"}">${rel > 0 ? "▲" : "▼"}</span> ${Math.abs(rel).toFixed(1)}%`;
+      const shared = ours ? [] : sharedWords(i, ourItems, k);
+      const tags = [i === o && "Our cheapest", i.economy && "Economy", shared.length && `<span data-tip="${esc(esc(`Shares “${shared.join(" ")}” with our item: likely the same brand, origin or variety`))}">Matches ours</span>`].filter(Boolean);
+      const prev = d._prev && (K(d._prev, k)?.items || []).find(y => itemKey(y) === itemKey(i));
+      const pct = prev && prev.unit ? (i.unit - prev.unit) / prev.unit * 100 : null;
+      const notes = [gOn(i) && `min-spend promo price, counted (everyday ${rp(i.price)})`, !gOn(i) && i.gated != null && `min-spend promo ${rp(i.gated)}, not counted`,
+                     !gOn(i) && promoOff(i) && `${promoOff(i)}% off ${rp(i.list)}`, i.backup && "backup item: the usual one could not be read",
+                     i.confidence === "low" && "uncertain read", pct != null && Math.abs(pct) >= 5 && `${pct > 0 ? "up" : "down"} ${Math.abs(pct).toFixed(0)}% since ${dayLabel(d._prev)}`].filter(Boolean);
+      h += `<li class="${ours ? "ours" : ""}"><span class="u">${rp(i.unit)}</span><span class="who">${esc(i.site)}${tags.map(t => `<span class="lowtag">${t}</span>`).join("")}</span><span class="vs">${vsTxt}</span>` +
+           `<span class="r2">${[link(i), chipShown(i) && `option ${esc(i.chip)}`, !packInName(i) && `<span class="nw">${esc(packText(i.pack))}</span>`,
+                                 `<span class="nw">${rp(gOn(i) ? i.gated : i.price)}</span>`].filter(Boolean).join(" · ")}</span>` +
+           (notes.length ? `<span class="r3">${esc(cap(notes.join("; ")))}</span>` : "") + "</li>";
+    }
+    h += "</ul></div>";
+  }
+  if (info.spec) h += `<p class="dr-spec"><b>Compared like for like</b>${esc(info.spec)}</p>`;
+  const ch = changedText(d, k); if (ch) h += `<p class="dr-foot">${esc(ch)}</p>`;
+  return h + "</div>";
+}
+function renderPanel() {
+  const p = document.getElementById("drawer");
+  if (!panelKvi) { p.hidden = true; p.innerHTML = ""; return; }
+  p.innerHTML = panelHtml(days[sel], panelKvi); p.hidden = false;
+  document.getElementById("drClose").addEventListener("click", () => { panelKvi = null; render(); });
+}
+
+// ---------------------------------------------------------------- summary: the answer first, for the selected column
+const ACTS = 8;                                            // KVIs in the "Act on" table
+// Our side of a KVI: "sub" when our usual item could not be used (sold out or changed) and a substitute is compared,
+// "unsure" when our read is low confidence. Either makes the index a data question, not a price one.
+function ourSide(x) {
+  const ours = (x?.items || []).filter(i => i.site === OUR);
+  if (ours.some(i => i.backup)) return "sub";
+  if (ours.some(i => i.confidence === "low")) return "unsure";
+  return !ours.length && (x?.weak || "").split("; ").some(s => s.startsWith(OUR + " ")) ? "sub" : "";
+}
+// In the summary's "Act on" list: more than 15% dearer on price, not because our usual item was missing
+const actOn = (d, k) => idx(K(d, k)) > ATTN && !ourSide(K(d, k));
+const promoOff = i => i?.list && i.list > i.price ? Math.round((1 - i.price / i.list) * 100) : 0;
+const link = i => i.url ? `<a href="${esc(i.url)}" target="_blank" rel="noopener">${esc(i.name)}<span class="ext" aria-hidden="true">↗</span></a>` : esc(i.name);
+// A site's item in the summary tables: the unit price, then one line (name, pack, price paid); low marks the cheapest competitor.
+const itemCell = (i, low) => !i ? `<td>${DASH}<small>no item read</small></td>` :
+  `<td class="${low ? "low" : ""}"><span class="u">${rp(i.unit)}</span><small>${low ? '<span class="ch">Cheapest</span> · ' : ""}${link(i)} · <span class="nw">${esc(packText(i.pack))}</span> · ` +
+  `<span class="nw">${gOn(i) ? `${rp(i.gated)} with min-spend` : rp(i.price)}</span>${i.economy ? " · economy" : ""}${!gOn(i) && promoOff(i) ? ` · ${promoOff(i)}% off` : ""}</small></td>`;
+// No economy item: per KVI, our cheapest regular item against each competitor's cheapest economy item (the cheapest marked),
+// how far apart they are, and our index on regular items only. A range question, not a price one.
+function ecoTable(d, ks) {
+  const row = k => { const x = K(d, k), items = x.items || [], unit = esc(x.unit_label || DATA.kvi[k].unit), r = regIdx(x);
+    const o = cheapest(items.filter(i => i.site === OUR && !i.economy)), bySite = s => cheapest(items.filter(i => i.site === s && i.economy));
+    const th = cheapest(items.filter(i => i.site !== OUR && i.economy));
+    return `<tr><td class="kvi">${esc(k)}<small>${unit}</small></td>${itemCell(o, false)}` +
+      SITES.filter(s => s !== OUR).map(s => itemCell(bySite(s), bySite(s) === th)).join("") +
+      `<td>${o && th ? `<span class="u">${o.unit >= th.unit ? "+" : "−"}${rp(Math.abs(o.unit - th.unit))}</span><small>our regular ${o.unit >= th.unit ? "above" : "below"} their economy</small>` : DASH}</td>` +
+      `<td>${r != null ? indexCell(r) : DASH}</td></tr>`; };
+  return `<div class="scroll"><table class="act"><thead><tr><th>KVI</th><th>${OUR} regular</th>${SITES.filter(s => s !== OUR).map(s => `<th>${s} economy</th>`).join("")}` +
+    `<th>Gap</th><th>Regular items index</th></tr></thead><tbody>${ks.map(row).join("")}</tbody></table></div>`;
+}
+// One row: the KVI, each site's cheapest item (the cheapest competitor marked), the gap, and what kind of decision it is.
+// why: [tag, detail] for a KVI that is not a price issue (Not price issues), shown in place of the decision.
+function actRow(d, k, why) {
+  const x = K(d, k), v = idx(x), t = tier(), items = (x.items || []).filter(i => t === "all" || i.economy === (t === "eco")), th0 = v > ATTN ? ATTN : DEAR, n = dearFor(d, k, th0), unit = esc(x.unit_label || DATA.kvi[k].unit);
+  const bySite = s => cheapest(items.filter(i => i.site === s));
+  const o = bySite(OUR), th = cheapest(items.filter(i => i.site !== OUR));
+  const match = o && th ? `${rp(Math.floor(o.price * th.unit / o.unit0 / 50) * 50)} for ${esc(o.pack)}, now ${rp(o.price)}` : "";   // rounded down to Rp 50
+  const what = why ? `<span class="tag data">${why[0]}</span><small>${why[1]}</small>`
+    : t === "all" && th?.economy && x.eco_status === "gap"
+      ? `<span class="tag">Economy item</span><small>we have none; regular items only ${regIdx(x) != null ? regIdx(x).toFixed(1) : "–"}</small>`
+    : gOn(th) ? `<span class="tag promo">Min-spend promo</span><small>${esc(th.gate)}${match ? `; match: ${match}` : ""}</small>`
+    : promoOff(th) ? `<span class="tag promo">Their promo</span><small>${promoOff(th)}% off, may not last${match ? `; match: ${match}` : ""}</small>`
+    : `<span class="tag">Price</span>${match ? `<small>match: ${match}</small>` : ""}`;
+  return `<tr><td class="kvi">${indexCell(v)}<br>${esc(k)}<small>${why || !(v > DEAR) ? "" : !d._prev ? "first period shown" : n > 1 ? `above ${th0} for ${plural(n, period())}` : `new this ${period()}`}</small></td>` +
+    SITES.map(s => itemCell(bySite(s), s !== OUR && bySite(s) === th)).join("") +
+    `<td>${o && th && v != null ? `<span class="u">+${rp(o.unit - th.unit)}</span><small>${unit}</small>` : DASH}</td><td>${what}</td></tr>`;   // the % is the index, shown in the KVI cell
+}
+const actTable = (d, ks, why = {}) => `<div class="scroll"><table class="act"><thead><tr><th>KVI</th>${SITES.map(s => `<th>${s}</th>`).join("")}<th>Gap</th><th>What it is</th></tr></thead>` +
+  `<tbody>${ks.map(k => actRow(d, k, why[k])).join("")}</tbody></table></div>`;
+// The summary's sections open or closed: Act on starts open, the rest closed; a choice survives a re-render.
+const secOpen = new Set(["act"]);
+const section = (key, head, body) => `<details class="more" data-sec="${key}"${secOpen.has(key) ? " open" : ""}><summary><span class="aside">${head}</span></summary>${body}</details>`;
+function summary() {
+  const d = days[sel], p = d._prev, el = document.getElementById("summary");
+  const stats = d => { const x = k => K(d, k) || {};
+    return { reg: tier() === "all" ? avg(kws.map(k => regIdx(x(k)))) : null, all: avg(kws.map(k => idx(x(k)))),
+             indexed: kws.filter(k => idx(x(k)) != null), dear: kws.filter(k => idx(x(k)) > DEAR), eco: kws.filter(k => x(k).eco_status === "gap") }; };
+  const s = stats(d), ps = p ? stats(p) : null;
+  if (s.all == null) { el.innerHTML = '<p class="dash">No index for this period.</p>'; return; }
+  const vs = p ? ` vs ${dayLabel(p)}` : "";
+  const change = (a, b, kind) => p ? `${tileDelta(a, b, kind)}${vs}` : "first period shown";
+  const where = v => v < 100 ? `${(100 - v).toFixed(1)}% cheaper` : v <= DEAR ? "at parity" : `${(v - 100).toFixed(1)}% dearer`;
+  const head = `On average Sayurbox is ${where(s.all)} ${s.all < 100 || s.all > DEAR ? "than" : "with"} the cheapest competitor (index ${s.all.toFixed(1)}).` +
+    (s.reg != null ? ` On regular items only it is ${where(s.reg)} (${s.reg.toFixed(1)})` +
+      (s.eco.length ? `; Sayurbox has no economy item on ${s.eco.length} of ${kws.length} KVIs.` : ".") : "");
+  // each tile's trend: the columns of the selected column's group, up to the selected one
+  let g0 = 0; for (const g of groups) { if (sel < g0 + g.n) break; g0 += g.n; }
+  const hist = days.slice(g0, sel + 1).map(stats);
+  const line = (f, kind) => { const vals = hist.map(f);
+    return `<span class="sp" data-tip="${esc(esc(`${dayLabel(days[g0])} to ${dayLabel(d)}: ${trendTip(vals, kind)}`))}">${spark(vals, kind, 150, 30)}</span>`; };
+  const tile = (k, v, of, d, sp) => `<div class="tile"><span class="k">${k}</span><span class="v">${v}${of ? `<small>${of}</small>` : ""}</span><span class="d">${d}</span>${sp}</div>`;
+  const tiles = tile("Price index", s.all.toFixed(1), s.reg != null ? `regular items only ${s.reg.toFixed(1)}` : "", change(ps?.all, s.all), line(x => x.all, "index")) +
+    tile("KVIs more than 5% dearer", s.dear.length, `of ${s.indexed.length} with an index`, change(ps?.dear.length, s.dear.length, "count"), line(x => x.dear.length, "count")) +
+    tile("KVIs with no Sayurbox economy item", s.eco.length, `of ${kws.length}`, change(ps?.eco.length, s.eco.length, "count"), line(x => x.eco.length, "count"));
+  // Act on: dearer than 115 on price, not because our item was missing; the dearest first
+  const priced = s.dear.filter(k => !ourSide(K(d, k)));
+  const I = k => idx(K(d, k));
+  const dearest = (a, b) => I(b) - I(a) || kws.indexOf(a) - kws.indexOf(b);   // dearest first; a tie goes to the more important KVI
+  const acts = priced.filter(k => actOn(d, k)).sort(dearest);
+  const fresh = priced.filter(k => I(k) <= ATTN).sort(dearest);
+  const list = ks => ks.map(k => `${esc(k)} ${I(k).toFixed(1)}`).join(", ");
+  const sub = kws.filter(k => I(k) != null && ourSide(K(d, k)) === "sub"), unsure = kws.filter(k => I(k) != null && ourSide(K(d, k)) === "unsure");
+  const gap = kws.filter(k => I(k) == null && tierStatus(K(d, k))[0] === "gap"), nodata = kws.filter(k => I(k) == null && tierStatus(K(d, k))[0] === "nodata");
+  const units = kws.filter(k => tierStatus(K(d, k))[0] === "ok" && I(k) == null);
+  const loc = d.unverified || [];                          // sites, not KVIs: the one thing the table below cannot show
+  const why = {};                                          // the item table under Not price issues: each KVI once, its first reason
+  for (const [ks, tag, text] of [[gap, "No Sayurbox item", "competitors sell it, we have no comparable item"], [nodata, "Not read", "we sell it, this run could not read it"],
+       [sub, "Substitute", "our usual item was unavailable"], [unsure, "Uncertain read", "our price read is low confidence"], [units, "Units differ", "the units cannot be compared"]])
+    for (const k of ks) why[k] ??= [tag, text];
+  el.innerHTML =
+    `<p class="headline">${esc(head)}</p><div class="tiles">${tiles}</div>` +
+    (acts.length ? section("act", `<b>Act on</b> · ${plural(acts.length, "KVI")} more than 15% dearer than the cheapest competitor`,
+        actTable(d, acts.slice(0, ACTS)) + (acts.length > ACTS ? `<p class="aside" style="margin-top:6px">Also: ${list(acts.slice(ACTS))}.</p>` : ""))
+      : `<p class="aside"><b>Act on</b> · no KVI is more than 15% dearer.</p>`) +
+    (fresh.length ? section("watch", `<b>Watch</b> · ${plural(fresh.length, "KVI")} 5% to 15% dearer`, actTable(d, fresh)) : "") +
+    (Object.keys(why).length || loc.length ? section("other", `<b>Not price issues</b> · ` +
+      [Object.keys(why).length && `${plural(Object.keys(why).length, "KVI")} where the index is not about price`,
+       loc.length && `delivery location not verified for ${loc.map(esc).join(", ")}, so ${loc.length > 1 ? "their" : "its"} prices may be for another area`].filter(Boolean).join("; "),
+      Object.keys(why).length ? actTable(d, Object.keys(why), why) : "") : "") +
+    (s.eco.length ? section("eco", `<b>No economy item</b> · ${s.eco.length} of ${kws.length} KVIs where competitors sell one and we do not`, ecoTable(d, s.eco)) : "");
+  el.querySelectorAll("details[data-sec]").forEach(x => x.addEventListener("toggle", () => { x.open ? secOpen.add(x.dataset.sec) : secOpen.delete(x.dataset.sec); }));
+}
+
+// ---------------------------------------------------------------- trend: a sparkline per row across the first group's columns
+// (in the WBR view, the weeks). Index rows show a dashed line at 100; the last point is coloured like its index.
+const trendValues = vals => vals.slice(0, groups[0].n);
+const trendSpan = () => { const ds = days.slice(0, groups[0].n); return ds.length ? `Trend from ${dayLabel(ds[0])} to ${dayLabel(ds.at(-1))}; the dashed line is 100` : ""; };
+function trendTip(vals, kind) {
+  const f = v => v == null ? "–" : kind === "price" ? rp(v) : kind === "count" ? String(v) : v.toFixed(1);
+  return vals.map(f).join(" → ");
+}
+function spark(vals, kind, W = 72, H = 20) {
+  const pts = vals.map((v, i) => [i, v]).filter(([, v]) => v != null);
+  if (pts.length < 2) return pts.length ? "" : DASH;
+  const P = 3, ys = pts.map(p => p[1]).concat(kind === "index" ? [100] : []);
+  let lo = Math.min(...ys), hi = Math.max(...ys);
+  if (hi - lo < 1e-9) { lo -= 1; hi += 1; }
+  const x = i => P + i * (W - 2 * P) / Math.max(vals.length - 1, 1), y = v => H - P - (v - lo) * (H - 2 * P) / (hi - lo);
+  let path = "", on = false;
+  vals.forEach((v, i) => { if (v == null) { on = false; return; } path += `${on ? "L" : "M"}${x(i).toFixed(1)},${y(v).toFixed(1)}`; on = true; });
+  const [li, lv] = pts.at(-1);
+  const dot = kind === "index" ? (lv > DEAR ? css("--dear") : lv < CHEAP ? css("--cheap") : css("--trend")) : css("--trend");
+  const ref = kind === "index" ? `<line x1="${P}" x2="${W - P}" y1="${y(100).toFixed(1)}" y2="${y(100).toFixed(1)}" stroke="${css("--axis")}" stroke-dasharray="2 2"/>` : "";
+  return `<svg class="spark" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" aria-hidden="true">${ref}` +
+    `<path d="${path}" fill="none" stroke="${css("--trend")}" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>` +
+    `<circle cx="${x(li).toFixed(1)}" cy="${y(lv).toFixed(1)}" r="2.6" fill="${dot}"/></svg>`;
+}
+
+// ---------------------------------------------------------------- render
+function legend() {
+  document.getElementById("legend").innerHTML =
+    `<span>${indexCell(85)} Sayurbox more than 5% cheaper</span><span>${indexCell(102)} within 5%</span><span>${indexCell(125)} more than 5% dearer</span>` +
+    `<span><b class="mk">●</b> rests on a backup item or an uncertain read</span><span><span class="tagg">G</span> min-spend promo counted</span>` +
+    `<span>Flags show on the selected column · click a KVI for its items</span>`;
+}
+function updateBar() {
+  const d = days[sel], info = d.sublabel || (d.mode ? `${d.mode} run` : "");
+  document.getElementById("periodTitle").textContent = `${dayLabel(d)}${info ? " · " + info : ""}` + (itemsDefault() ? "" : ` · ${itemsLabel()}`);
+  document.getElementById("periodBtn").textContent = dayLabel(d);
+  const g = selIndex(), n = cols[view === "wbr" ? "week" : view].length;
+  document.getElementById("prevP").disabled = g <= 0;
+  document.getElementById("nextP").disabled = g >= n - 1;
+  document.querySelectorAll("#viewSeg button").forEach(b => b.setAttribute("aria-pressed", b.dataset.v === view));
+  document.querySelectorAll("#tierSeg button").forEach(b => b.setAttribute("aria-pressed", b.dataset.t === tier()));
+  const gb = document.getElementById("gatedBtn");
+  gb.setAttribute("aria-pressed", itemSet.gated); gb.textContent = itemSet.gated ? "Min-spend promos counted" : "Min-spend promos left out";
+  document.querySelectorAll("#depthSeg button").forEach(b => b.setAttribute("aria-pressed", b.dataset.depth === depth));
+}
+function render() {
+  const t = document.getElementById("wbr");
+  const groupOfKvi = new Map(kws.map(k => [k, reviewOf(days[sel], k)]));
+  attn = new Set(kws.filter(k => groupOfKvi.get(k)));
+  shown = new Set(kws.filter(k => review.has(groupOfKvi.get(k))));
+  document.querySelectorAll("#reviewChips .chip").forEach(c => { c.querySelector(".n").textContent = [...groupOfKvi.values()].filter(g => g === c.dataset.g).length;
+    c.setAttribute("aria-pressed", review.has(c.dataset.g)); });
+  document.getElementById("kviCount").textContent = `${kws.length} KVIs` + (review.size ? ` · showing ${shown.size}` : "");
+  updateBar();
+  const earlyTip = esc(esc("Collected with an earlier version of the tool (manual reads, different items, older promo handling). Treat with caution."));
+  const starts = new Set(); let at = 0; groups.forEach(g => { starts.add(at); at += g.n; });
+  const gs = j => starts.has(j) && j > 0 ? " gstart" : "";
+  const colTip = d => esc(esc((d.sublabel || d.mode + " run") + (d.detail === false
+    ? `. Index numbers only: item detail is kept for the last ${DATA.detail_days} days and for each week's and month's readings.` : "")));
+  const colHead = (d, j) => `<th class="col${j === sel ? " sel" : ""}${gs(j)}"><button data-day="${j}" data-tip="${colTip(d)}" aria-pressed="${j === sel}" aria-label="Show ${dayLabel(d)}">${dayLabel(d)}` +
+    (d.range ? `<span class="rng">${esc(d.range)}</span>` : "") + (d.date < EARLY_BEFORE ? `<span class="early" data-tip="${earlyTip}">early</span>` : "") + `</button></th>`;
+  const ncols = 1 + days.length + groups.length + 2;
+  const vis = ROWS.filter(visible);
+  const dmax = groups.map(() => 0), rowD = new Map();       // each change column's largest move scales its pills
+  for (const r of vis) { let a = 0;
+    rowD.set(r.id, groups.map((g, gi) => { const x = deltaOf(r.values.slice(a, a + g.n)); a += g.n; if (x != null) dmax[gi] = Math.max(dmax[gi], Math.abs(x)); return x; })); }
+  let h = "<thead>";
+  if (groups.some(g => g.label)) h += "<tr><th></th>" + groups.map((g, i) => `<th class="grp${i ? " gstart" : ""}" colspan="${g.n + (i ? 1 : 2)}">${esc(g.label)}</th>`).join("") + '<th class="note"></th></tr>';
+  h += "<tr><th>KVI</th>";
+  at = 0; groups.forEach((g, gi) => { for (let j = at; j < at + g.n; j++) h += colHead(days[j], j);
+    h += `<th class="dcol">${esc(g.delta)}</th>`;
+    if (gi === 0) h += `<th class="trend" data-tip="${esc(esc(trendSpan()))}">Trend</th>`;
+    at += g.n; });
+  h += `<th class="note">Comment · ${esc(dayLabel(days[sel]))}</th></tr></thead><tbody>`;
+  for (const r of vis) {
+    const tree = r.hasKids && kids(r.id).length, click = tree || r.kvi;
+    const label = tree ? `<button class="tog" aria-expanded="${open.has(r.id)}"><span class="car"></span><span class="lbl">${r.label}</span></button>`
+                : r.kvi ? `<button class="tog" aria-haspopup="dialog"><span class="lbl nocar">${r.label}</span></button>`
+                : `<span class="lbl nocar">${r.label}</span>`;
+    h += `<tr class="${r.cls || ""}${click ? " click" : ""}${r.kvi && !attn.has(r.kvi) ? " quiet" : ""}${r.kvi && r.kvi === panelKvi ? " on" : ""}" data-row="${esc(r.id)}"><td class="name" style="--d:${r.depth}">${label}</td>`;
+    let a = 0;
+    groups.forEach((g, gi) => {
+      for (let j = a; j < a + g.n; j++) {
+        const cls = `${j === sel ? "sel" : ""}${gs(j)}`;
+        const v = r.values[j];
+        const body = r.kvi ? (v == null && r.status ? stateCell(...r.status[j]) : indexCell(v)) : plainIndex(v);
+        h += `<td class="${cls}"${r.cellTip?.[j] ? ` data-tip="${esc(r.cellTip[j])}"` : ""}><span class="cell">${j === sel ? r.extra?.[j] || "" : ""}${body}</span></td>`;
+      }
+      h += `<td class="dcol">${deltaCell(rowD.get(r.id)?.[gi], dmax[gi])}</td>`;
+      if (gi === 0) { const tv = trendValues(r.values);
+        h += `<td class="trend"${tv.some(v => v != null) ? ` data-tip="${esc(esc(trendTip(tv, "index")))}"` : ""}>${spark(tv, "index")}</td>`; }
+      a += g.n;
+    });
+    const noteText = r.note?.(days[sel]) || "", tipText = noteText && r.noteTip?.(days[sel]);
+    h += `<td class="note"${noteText ? ` data-tip="${esc(esc(noteText) + (tipText && tipText !== noteText ? "<br>" + esc(tipText) : ""))}"` : ""}><span class="clamp">${esc(noteText)}</span></td></tr>`;
+    if (review.size && r.id.startsWith("c:") && open.has(r.id) && kids(r.id).every(filtered))     // an open department with nothing flagged says so
+      h += `<tr class="quiet"><td class="name" style="--d:1">Nothing here in the groups picked · <button class="tog showall">show all KVIs</button></td>` +
+           `<td colspan="${ncols - 1}"></td></tr>`;
+  }
+  t.innerHTML = h + "</tbody>";
+  if (scrollLatest) { t.parentElement.scrollLeft = t.parentElement.scrollWidth; scrollLatest = false; }   // a new view opens on its latest columns
+  legend();
+  summary();
+  renderPanel();
+}
+
+function layout() {                                       // the columns shown: a window ending at the picked period
+  if (view === "wbr") {                                    // the WBR convention: 6 weeks and 12 months, side by side
+    const wi = endAt.week ?? cols.week.length - 1, mi = colAt.month.get(cols.week[wi].date.slice(0, 7));
+    const w = cols.week.slice(Math.max(0, wi - 5), wi + 1), m = cols.month.slice(Math.max(0, mi - 11), mi + 1);
+    days = w.concat(m);
+    groups = [{ label: "Last 6 weeks", n: w.length, delta: "WoW" }, { label: "Last 12 months", n: m.length, delta: "MoM" }];
+  } else {
+    const list = cols[view], ei = endAt[view] ?? list.length - 1;
+    days = list.slice(Math.max(0, ei - WINDOW[view] + 1), ei + 1);
+    groups = [{ label: null, n: days.length, delta: "Δ vs previous" }];
+  }
+  ROWS = buildRows();
+}
+// The selected column as an index into the list ‹ › steps through (in the WBR, the weeks; a month column there counts
+// as its last week with a run).
+function selIndex() {
+  const v = view === "wbr" ? "week" : view, d = days[sel];
+  if (!d) return -1;
+  const i = cols[v].indexOf(d);
+  return i >= 0 ? i : cols.week.findLastIndex(w => w.date.slice(0, 7) <= d.date.slice(0, 7));
+}
+// Show period g (an index into that list). Picked from the calendar, the window ends there; with ‹ › it moves only
+// when g is outside it.
+function goTo(g, pick) {
+  const v = view === "wbr" ? "week" : view, list = cols[v], span = view === "wbr" ? 6 : WINDOW[v];
+  g = Math.max(0, Math.min(g, list.length - 1));
+  const ei = endAt[v] ?? list.length - 1, si = Math.max(0, ei - span + 1);
+  let moved = true;
+  if (pick || g > ei) endAt[v] = g;
+  else if (g < si) endAt[v] = Math.min(g + span - 1, list.length - 1);
+  else moved = false;
+  layout();
+  sel = days.indexOf(list[g]);
+  if (moved) scrollLatest = view !== "wbr";
+  render();
+}
+function setView(v) {                                      // a new view opens on the period that holds the selected date
+  const at = days[sel]?.date;
+  view = v;
+  if (at) {
+    const vv = v === "wbr" ? "week" : v;
+    const i = vv === "day" ? cols.day.findLastIndex(c => c.date <= at) : colAt[vv].get(vv === "week" ? isoWeek(at).key : at.slice(0, 7));
+    endAt[vv] = i == null || i < 0 ? null : i;
+  }
+  layout();
+  sel = groups[0].n - 1;                                   // the picked period: the last column (in the WBR, the last week)
+  scrollLatest = v !== "wbr";                              // WBR opens on its weeks, at the left; the other views on their latest columns
+  render();
+  if (v === "wbr") document.getElementById("wbr").parentElement.scrollLeft = 0;
+}
+// ---------------------------------------------------------------- the period picker
+const pop = document.getElementById("pop"), pbtn = document.getElementById("periodBtn");
+let calAt = "";                                            // the month (YYYY-MM) the calendar shows, or the year in the Monthly view
+const isoDay = x => x.toISOString().slice(0, 10);
+function openPop() { const d = days[sel]; calAt = view === "month" ? d.date.slice(0, 4) : d.date.slice(0, 7); drawPop(); pop.hidden = false; pbtn.setAttribute("aria-expanded", "true"); }
+function closePop() { pop.hidden = true; pbtn.setAttribute("aria-expanded", "false"); }
+function drawPop() {
+  const lo = ALL_DAYS[0].date, hi = ALL_DAYS.at(-1).date;
+  const latest = `<button class="cal-latest" data-g="${cols[view === "wbr" ? "week" : view].length - 1}">Go to the latest</button>`;
+  const nav = (back, fwd, label, what) => `<div class="cal-h"><button data-nav="-1" ${back ? "" : "disabled"} aria-label="Previous ${what}">‹</button>` +
+    `<span>${label}</span><button data-nav="1" ${fwd ? "" : "disabled"} aria-label="Next ${what}">›</button></div>`;
+  if (view === "month") {                                  // a year of months
+    const y = +calAt, cur = days[sel].key;
+    let h = nav(y > +lo.slice(0, 4), y < +hi.slice(0, 4), y, "year") + '<div class="mgrid">';
+    for (let m = 1; m <= 12; m++) { const key = `${y}-${String(m).padStart(2, "0")}`, i = colAt.month.get(key);
+      h += i == null ? `<span>${MONTHS[m - 1]}</span>` : `<button data-g="${i}" class="${key === cur ? "on" : ""}">${MONTHS[m - 1]}</button>`; }
+    pop.innerHTML = h + `</div><p class="cal-note">Months with a run can be picked. The table shows the 12 months up to the one you pick.</p>${latest}`;
+    return;
+  }
+  const weeks = view !== "day", [y, m] = calAt.split("-").map(Number);   // a month of days; in week views a row picks its week
+  const first = new Date(Date.UTC(y, m - 1, 1)), last = new Date(Date.UTC(y, m, 0)), start = new Date(first);
+  start.setUTCDate(1 - (first.getUTCDay() + 6) % 7);
+  const cur = weeks ? cols.week[selIndex()]?.key : days[sel].key;
+  let h = nav(calAt > lo.slice(0, 7), calAt < hi.slice(0, 7), `${MONTHS[m - 1]} ${y}`, "month") +
+    `<div class="cal-row dow"><span></span>${["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"].map(x => `<span>${x}</span>`).join("")}</div>`;
+  for (const wk = new Date(start); wk <= last; wk.setUTCDate(wk.getUTCDate() + 7)) {
+    const { key, w } = isoWeek(isoDay(wk)), wi = colAt.week.get(key);
+    const cells = [...Array(7)].map((_, j) => {
+      const dd = new Date(wk); dd.setUTCDate(wk.getUTCDate() + j);
+      const s = isoDay(dd), di = colAt.day.get(s), cls = `cal-d${dd.getUTCMonth() !== m - 1 ? " out" : ""}${di != null ? " has" : ""}${!weeks && s === cur ? " on" : ""}`;
+      return !weeks && di != null ? `<button class="${cls}" data-g="${di}" aria-label="${dayLabel({ date: s })}">${dd.getUTCDate()}</button>` : `<span class="${cls}">${dd.getUTCDate()}</span>`;
+    }).join("");
+    const row = `<span class="cal-wk">W${w}</span>${cells}`;
+    h += weeks && wi != null ? `<button class="cal-row${key === cur ? " on" : ""}" data-g="${wi}" aria-label="Week ${w}">${row}</button>` : `<div class="cal-row">${row}</div>`;
+  }
+  const shows = view === "wbr" ? "6 weeks and 12 months" : `${WINDOW[view]} ${weeks ? "weeks" : "days"}`;
+  pop.innerHTML = h + `<p class="cal-note">${weeks ? "Weeks" : "Days"} with a run are in bold and can be picked. The table shows the ${shows} up to the one you pick.</p>${latest}`;
+}
+pbtn.addEventListener("click", e => { e.stopPropagation(); pop.hidden ? openPop() : closePop(); });
+pop.addEventListener("click", e => {
+  e.stopPropagation();
+  const nv = e.target.closest("[data-nav]");
+  if (nv && !nv.disabled) {
+    const n = +nv.dataset.nav;
+    if (view === "month") calAt = String(+calAt + n);
+    else { let [y, m] = calAt.split("-").map(Number); m += n; if (m < 1) { y--; m = 12; } if (m > 12) { y++; m = 1; } calAt = `${y}-${String(m).padStart(2, "0")}`; }
+    drawPop(); return;
+  }
+  const b = e.target.closest("[data-g]"); if (b) { closePop(); goTo(+b.dataset.g, true); }
+});
+document.addEventListener("click", () => { if (!pop.hidden) closePop(); });
+function setItems(t, gated = itemSet.gated) {
+  itemSet.reg = t === "reg"; itemSet.eco = t === "eco"; itemSet.gated = gated;
+  ROWS = buildRows();
+  render();
+}
+function setDepth(v) {                                     // Departments: the department rows; KVIs: every department and group open
+  depth = v; open.clear();
+  if (v === "kvi") { cats.forEach(c => open.add("c:" + c)); kws.forEach(k => open.add(`g:${DATA.kvi[k].category}|${groupOf(k)}`)); }
+  render();
+}
+function setReview(gs) {                                   // gs: the pressed summary groups ([] = all KVIs)
+  review.clear(); gs.forEach(g => review.add(g));
+  if (review.size && depth === "dept") setDepth("kvi"); else render();   // a filter is about KVIs, so show them
+}
+document.querySelectorAll("#viewSeg button").forEach(b => b.addEventListener("click", () => setView(b.dataset.v)));
+document.querySelectorAll("#tierSeg button").forEach(b => b.addEventListener("click", () => setItems(b.dataset.t)));
+document.getElementById("gatedBtn").addEventListener("click", () => setItems(tier(), !itemSet.gated));
+document.querySelectorAll("#depthSeg button").forEach(b => b.addEventListener("click", () => setDepth(b.dataset.depth)));
+document.querySelectorAll("#reviewChips .chip").forEach(c => c.addEventListener("click", () => {
+  review.has(c.dataset.g) ? review.delete(c.dataset.g) : review.add(c.dataset.g); setReview([...review]); }));
+document.getElementById("prevP").addEventListener("click", () => goTo(selIndex() - 1, false));
+document.getElementById("nextP").addEventListener("click", () => goTo(selIndex() + 1, false));
+// the table: a column head picks the period; a row (anywhere on it) opens or closes
+document.getElementById("wbr").addEventListener("click", e => {
+  const hb = e.target.closest("thead button[data-day]"); if (hb) { sel = +hb.dataset.day; render(); return; }
+  if (e.target.closest(".showall")) { setReview([]); return; }
+  if (e.target.closest("a")) return;
+  const tr = e.target.closest("tr.click"); if (!tr) return;
+  const r = ROWS.find(x => x.id === tr.dataset.row); if (!r) return;
+  if (r.kvi) panelKvi = panelKvi === r.kvi ? null : r.kvi;
+  else { open.has(r.id) ? open.delete(r.id) : open.add(r.id); depth = null; }
+  render();
+});
+
+// tooltips for any element with data-tip: on hover with a mouse, on tap on a touch screen
+const tip = document.getElementById("tip"), touch = matchMedia("(hover: none)").matches;
+document.addEventListener("mouseover", e => { if (touch) return; const el = e.target.closest("[data-tip]"); if (!el) { tip.hidden = true; return; } tip.innerHTML = el.dataset.tip; tip.hidden = false; place(e.clientX, e.clientY); });
+document.addEventListener("mousemove", e => { if (!touch && !tip.hidden) place(e.clientX, e.clientY); });
+document.addEventListener("click", e => { if (!touch) return; const el = e.target.closest("[data-tip]");
+  if (!el) { tip.hidden = true; return; } tip.innerHTML = el.dataset.tip; tip.hidden = false; const b = el.getBoundingClientRect(); place(b.left, b.bottom - 8); });
+function place(x, y) { tip.style.left = Math.max(8, Math.min(x + 14, innerWidth - tip.offsetWidth - 8)) + "px"; tip.style.top = (y + 14) + "px"; }
+document.addEventListener("keydown", e => { if (e.key !== "Escape") return; if (!pop.hidden) closePop(); else if (panelKvi) { panelKvi = null; render(); } });
+
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", render);
+new MutationObserver(render).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+setView("wbr");                                        // opens on the WBR: this week against the last 6 weeks and 12 months
+</script>

@@ -1,0 +1,15 @@
+# Run output: holds prices read at your delivery address
+projects/check-price-index/runs/
+history.db
+dashboard.html
+
+# Secrets and personal settings
+.env
+.claude/skills/check-price-index/knowledge/config/local_settings.json
+
+# Extractor backups made by the repair agent
+.claude/skills/check-price-index/scripts/sites/backups/
+
+# Python and macOS clutter
+__pycache__/
+.DS_Store

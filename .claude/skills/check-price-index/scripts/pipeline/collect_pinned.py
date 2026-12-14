@@ -3,7 +3,7 @@
 
 How a page is read is defined per site in scripts/sites/<site>.py (contract: sites/_template.py).
 For each (company, keyword) it tries the primary pin, then the backups, in the user's Chrome
-(started with remote debugging, see README.md). It writes <run>/extracted_prices.csv and
+(started with remote debugging, see docs/OPERATING.md). It writes <run>/extracted_prices.csv and
 <run>/collect_status.json.
 
 It never logs in, enters addresses or solves CAPTCHAs. A block, login prompt or wrong location is

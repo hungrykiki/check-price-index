@@ -1,4 +1,4 @@
-"""Attaching to the user's Chrome. It must be running with remote debugging; see README.md."""
+"""Attaching to the user's Chrome. It must be running with remote debugging; see docs/OPERATING.md."""
 import sys
 from contextlib import contextmanager
 

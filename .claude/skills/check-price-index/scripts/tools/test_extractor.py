@@ -2,7 +2,7 @@
 """Try one site's extractor on one product URL and print what it returns.
 
 Usage: python3 scripts/tools/test_extractor.py <Company> <product_url>
-Needs Chrome running with remote debugging (see README.md). Used by the site-extractor agent while
+Needs Chrome running with remote debugging (see docs/OPERATING.md). Used by the site-extractor agent while
 building or repairing an extractor, and handy for debugging by hand.
 """
 import json

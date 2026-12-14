@@ -27,7 +27,7 @@ Use the mode the user names. Either mode can be limited to named keywords. If a 
 
 ## Start every run
 1. State back in two or three lines: competitors, number of keywords, date, mode.
-2. The scripts need the debugging Chrome on port 9222 (README, Setup). If one cannot connect, tell the user and stop.
+2. The scripts need the debugging Chrome on port 9222 (docs/OPERATING.md, Setup). If one cannot connect, tell the user and stop.
 3. `daily_run.py` and `weekly_run.py` create the run folder and print `RUN_ID` and `RUN_DIR`; call them `$RUN_ID` and `$RUN`.
 
 ## End every run

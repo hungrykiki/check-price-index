@@ -8,7 +8,7 @@
 
 The known-answer check is the acceptance test for a search repair (site-extractor agent, REPAIR-SEARCH
 mode). The orchestrator runs it again after the agent reports success, so the agent never has the last word
-on its own repair. Needs Chrome running with remote debugging (README, Setup).
+on its own repair. Needs Chrome running with remote debugging (docs/OPERATING.md, Setup).
 """
 import argparse
 import sys

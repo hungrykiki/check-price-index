@@ -7,11 +7,12 @@ For each (company, keyword) it tries the primary pin, then the backups, in the u
 <run>/collect_status.json.
 
 It never logs in, enters addresses or solves CAPTCHAs. A block, login prompt or wrong location is
-reported as type "blocked" and left for a human.
+reported as type "blocked" and left for a human. The delivery location is checked as lib/location.py says:
+against a label if one is set, else against the last accepted reading in an earlier run.
 
 Usage:
   python3 scripts/pipeline/collect_pinned.py <run> [--sites Segari Sayurbox] [--keywords telur "cabe merah"]
-                                                   [--expect "Segari=<your address label>"] [--delay 0.6]
+                                                   [--expect "Segari=<a part of your address label>"] [--delay 0.6]
 """
 import argparse
 import json
@@ -25,7 +26,9 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from lib.browser import chrome, new_page
+from lib.config import ConfigError, expected_locations
 from lib.extractors import load_extractor, read_site_location, slug
+from lib.location import assess, last_location, print_first_time
 from lib.pricelib import name_score, norm_chip, parse_size_range, size_class, size_in_range
 from lib.runlog import stage
 from lib.schema import DEFAULT_CDP, EXTRACT_COLUMNS, TRACKED_SKUS, read_csv, write_csv, run_file, save
@@ -250,7 +253,7 @@ def collect_pair(page, ext, company, keyword, pins, delay, today):
 
 
 # ---------------------------------------------------------------- one site
-def collect_site(cdp, company, site_groups, expected, delay, today):
+def collect_site(cdp, company, site_groups, label, previous, delay, today):
     """Collect every keyword of one site in its own browser tab. Returns that site's rows, failures,
     warnings, stats and location check; it touches no state shared with other sites."""
     rows, failures, warnings, location = [], [], [], None
@@ -272,7 +275,7 @@ def collect_site(cdp, company, site_groups, expected, delay, today):
                     break
                 started = time.time()
                 if location is None:                 # once per site, on a page that shows the address
-                    location = read_site_location(page, ext, expected)
+                    location = assess(read_site_location(page, ext)["text"], label, previous)
                     if location["ok"] is False:
                         blocked = True
                         site["failed"] += 1
@@ -313,7 +316,7 @@ def main():
     ap.add_argument("--tracked", default=str(TRACKED_SKUS))
     ap.add_argument("--cdp", default=DEFAULT_CDP)
     ap.add_argument("--expect", nargs="*", default=[], metavar="COMPANY=TEXT",
-                    help="override a site's EXPECTED_LOCATION for this run")
+                    help="an expected location label for this run, over knowledge/config/local_settings.json")
     ap.add_argument("--delay", type=float, default=0.6, help="average seconds between page loads")
     args = ap.parse_args()
 
@@ -325,7 +328,11 @@ def main():
         print(f"No pinned SKUs for keyword '{missing}'. Run it in weekly mode to pin it.")
     if not groups:
         sys.exit("No tracked SKUs found for the requested sites and keywords.")
-    expect = {c.strip().lower(): v.strip().lower() for c, _, v in (e.partition("=") for e in args.expect)}
+    try:
+        labels = expected_locations()
+    except ConfigError as e:
+        sys.exit(str(e))
+    labels.update({c.strip().lower(): v.strip().lower() for c, _, v in (e.partition("=") for e in args.expect)})
 
     by_site = OrderedDict()                          # company -> {keyword: pins}, in pin-file order
     for (company, keyword), pins in groups.items():
@@ -335,8 +342,9 @@ def main():
         # One thread per site, each with its own Playwright connection and tab (the sync API is not
         # thread-safe). Sites share no state; results are merged below in pin-file order.
         with ThreadPoolExecutor(max_workers=len(by_site)) as pool:
-            futures = [pool.submit(collect_site, args.cdp, company, site_groups, expect.get(company.lower()),
-                                   args.delay, today) for company, site_groups in by_site.items()]
+            futures = [pool.submit(collect_site, args.cdp, company, site_groups, labels.get(company.lower()),
+                                   last_location(company, run_dir.parent, run_dir.name), args.delay, today)
+                       for company, site_groups in by_site.items()]
             results = [f.result() for f in futures]
 
     rows, failures, warnings, per_site, locations = [], [], [], {}, {}
@@ -351,7 +359,8 @@ def main():
     out = run_file(run_dir, "extracted_prices.csv")
     write_csv(out, EXTRACT_COLUMNS, read_csv(out) + rows)
     for company, location in locations.items():
-        per_site[company].update(location_text=location["text"], location_ok=location["ok"])
+        per_site[company].update(location_text=location["text"], location_ok=location["ok"],
+                                 location_state=location["state"], location_previous=location["previous"])
     status = {"run_date": today, "rows": len(rows), "sites": per_site, "failures": failures, "warnings": warnings}
     save(run_file(run_dir, "collect_status.json"), json.dumps(status, indent=2), encoding="utf-8")
     print(f"collected {len(rows)} rows, {len(failures)} failures -> {run_dir}")
@@ -359,6 +368,7 @@ def main():
         print(f"  FAIL {f['company']} / {f['keyword']}: {f['type']} ({f['detail']})")
     for w in warnings:
         print(f"  WARN {w['company']} / {w['keyword']}: {w['detail']}")
+    print_first_time(per_site)
 
 
 if __name__ == "__main__":

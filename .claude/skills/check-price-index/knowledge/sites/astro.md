@@ -20,7 +20,7 @@ Checked 2026-10-05.
 - The "install the app" overlay is dismissed with a 300 ms wait on product pages (2.5 s on the home page). `SETTLE_MS = 0`.
 
 **Location**
-- Read in the home page header (`Home, <name>, Jl. ...`). `EXPECTED_LOCATION` is a lowercase part of the saved address, such as its district: your own address label, lowercase (personal: kept out of git) (first verified run 2026-10-09).
+- Read in the home page header (`Home, <name>, Jl. ...`). The run compares it with the last accepted reading. An optional expected label (a lowercase part of the saved address, such as its district) goes in `knowledge/config/local_settings.json` (personal: kept out of git) (first verified run 2026-10-09).
 
 ## History
 
@@ -34,7 +34,7 @@ Extractor: `scripts/sites/astro.py` (built 2026-10-04). Daily runs read pinned p
 - Stock: JSON-LD `offers.availability` (`OutOfStock`), and a `Habis` label between the title and the price. An out-of-stock product still shows its price. The "Keranjang" button is not used: its text changes when the item is already in the cart.
 - Pack size: the JSON-LD description ends `<name> <pack> tersedia di ASTRO!`; the URL slug ends `-<pack>-<id>` (`...-450-550gram-24120`) as a fallback. Fresh meat and produce can state a range (`450-550gram`).
 - No chips (selectable pack options): each pack size is its own product and URL.
-- Location: the saved address line is in the home page header (`Home, <name>, Jl. ...`), not on product pages, so `LOCATION_URL` is the home page. `EXPECTED_LOCATION` is empty: set it to a lowercase part of the saved address to have the collector verify it.
+- Location: the saved address line is in the home page header (`Home, <name>, Jl. ...`), not on product pages, so `LOCATION_URL` is the home page. The collector compares it with the last accepted reading, or with an expected label if one is set.
 - The "install the app" overlay (`Lanjut Disini`) is dismissed by `dismiss_popup(page)` before reading.
 
 ### Search results and product pages (notes up to 2026-10-05)

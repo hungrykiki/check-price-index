@@ -4,8 +4,8 @@
 It stops before the next stage, with exit code 3, whenever a decision belongs to a person or the model:
 the QA result is not "pass", a pair needs the fallback flow, or compute_index printed warnings. Fix that
 as workflows/daily.md Step 2 says, then run the remaining stages by hand (the run folder is printed).
-A site whose delivery location cannot be verified stops the run (QA "unverified"). If the user confirms the
-address is right, re-run with --accept-location <Company>. Warnings that do not block are printed at the end,
+A site whose delivery location cannot be read, or changed since the last accepted reading, stops the run (QA
+"unverified"). If the user confirms the address is right, re-run with --accept-location <Company>. Warnings that do not block are printed at the end,
 including compute_index's "no selected <company> item" (a keyword with no pin for us; listed under Flags).
 
 Exit code: 0 report built, 3 stopped for review, any other non-zero: a stage crashed.
@@ -23,12 +23,12 @@ from pathlib import Path
 
 PIPELINE = Path(__file__).resolve().parent
 sys.path.insert(0, str(PIPELINE.parent))
+from lib.config import own_company, sites
 from lib.runlog import stage
 from lib.schema import RUNS_DIR, run_file
 sys.path.insert(0, str(PIPELINE.parent / "tools"))
 from new_run import next_run_id
 
-DEFAULT_SITES = ["Segari", "Sayurbox", "Astro"]
 STOPPED = 3
 NON_BLOCKING_COMPUTE = "no selected"            # compute_index: a keyword with no item pinned for our company
 
@@ -57,11 +57,11 @@ def update_dashboard(run_dir):
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--run", default=None, help="an existing run folder (default: create the next one for today)")
-    ap.add_argument("--sites", nargs="*", default=DEFAULT_SITES)
+    ap.add_argument("--sites", nargs="*", default=sites())
     ap.add_argument("--keywords", nargs="*", default=None)
     ap.add_argument("--delay", type=float, default=0.6)
     ap.add_argument("--accept-location", nargs="*", default=[], metavar="COMPANY",
-                    help="the user confirmed these sites' address although it could not be verified")
+                    help="the user confirmed these sites' address although it was not verified or changed")
     args = ap.parse_args()
 
     if args.run:
@@ -88,7 +88,7 @@ def main():
                       + ", ".join(f"{p.get('company')}/{p.get('keyword')}" for p in qa["fallback_pairs"]))
 
     with stage(run_dir, "compute"):
-        code, out = run("compute_index.py", run_file(run_dir, "extracted_prices.csv"), "--our-company", "Sayurbox",
+        code, out = run("compute_index.py", run_file(run_dir, "extracted_prices.csv"), "--our-company", own_company(),
                         "--out", run_file(run_dir, "comparison.csv"), capture=True)
     if code:
         sys.exit(code)

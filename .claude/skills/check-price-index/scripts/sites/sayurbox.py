@@ -24,7 +24,6 @@ from urllib.parse import quote_plus
 from lib.pricelib import name_score, norm_chip, parse_price, parse_size
 from lib.search import strip_query, wait_for_results
 
-EXPECTED_LOCATION = None   # your saved address label, lowercase (e.g. "rumah"); personal, so not in git. None: the check reports "unverified" and asks
 LOCATION_URL = "https://www.sayurbox.com/"   # the picker is on the home page, not on PDPs
 SEARCH_URL = "https://www.sayurbox.com/search?q={query}"   # weekly search; the parameter is q
 BLOCKED_TEXT = []                      # guest/logged-in PDPs render prices; no extra markers.
@@ -334,7 +333,7 @@ def _location(page):
     """Header delivery address, or None while only the delivery day has rendered.
 
     Never return a half-rendered picker: a text without the "ke <address>" line would not
-    contain EXPECTED_LOCATION and collect_pinned would report the site as blocked.
+    name the address, and the location check would stop the site (a label mismatch, or a changed reading).
     """
     text = _text(page, SELECTORS["location"])
     if not text:

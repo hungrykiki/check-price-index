@@ -19,7 +19,6 @@ from urllib.parse import quote_plus
 from lib.pricelib import parse_price
 from lib.search import strip_query, wait_for_results
 
-EXPECTED_LOCATION = None   # your saved address label as the header shows it, lowercase (e.g. "dikirim ke rumah"); None: the check reports "unverified" and asks
 LOCATION_URL = "https://segari.id/products"    # a page that has the address header (PDPs do not)
 SEARCH_URL = "https://segari.id/search?query={query}"      # weekly search; the parameter is query
 BLOCKED_TEXT = []             # Segari renders prices without login; no extra markers needed.

@@ -8,8 +8,9 @@ Per-site failure types, and what to do next:
   build   no extractor exists for the site yet: call the site-extractor agent in BUILD mode
   layout  the page layout probably changed: call the site-extractor agent in REPAIR mode
   blocked login prompt, CAPTCHA, block or wrong location: stop and tell the user
-  unverified  the delivery location could not be read or has no expected label: stop and ask the user
-              whether the address is right; if it is, re-run with --accept-location <Company>
+  unverified  the delivery location could not be read, or it changed since the last accepted reading: stop,
+              show the user the old and new text, and ask whether the address is right; if it is, re-run with
+              --accept-location <Company> (the new reading is then the one later runs compare with)
   drift   prices moved a lot against each SKU's own baseline (median of its last 3 runs): human review
 Single pairs that fail (delisted, mismatched, out of stock, suspect price) are listed in
 fallback_pairs and handled by the model flow (backup, then search, then "needs refresh").
@@ -25,6 +26,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from lib.kvi import current_id
+from lib.location import describe, mark_accepted
 from lib.schema import TRACKED_SKUS, read_csv, run_file, save
 
 PRICE_MIN, PRICE_MAX = 500, 500_000        # IDR; a price outside this range is a misread
@@ -111,13 +113,12 @@ def check_collector_status(report, status, pairs, accepted=()):
         if company not in report.sites:
             continue
         if info.get("location_ok") is None:          # prices depend on the address: never assume it
-            text = " ".join(str(info.get("location_text") or "").split()) or "nothing read"
             if company in accepted:
-                report.warnings.append(f"{company}: delivery location not verified ('{text}'); accepted by the user for this run")
+                report.warnings.append(f"{company}: {describe(info)}; accepted by the user")
             else:
-                report.fail(company, "unverified", f"delivery location not verified ('{text}')")
+                report.fail(company, "unverified", describe(info))
         if info.get("location_ok") is False:
-            report.fail(company, "blocked", f"location mismatch: '{info.get('location_text')}'")
+            report.fail(company, "blocked", describe(info))
         if info.get("disagreements") and info.get("ok") and info["disagreements"] / info["ok"] >= SITE_DISAGREE_SHARE:
             report.fail(company, "layout", f"price selector and JSON-LD disagree on {info['disagreements'] / info['ok']:.0%} of rows")
     for w in status.get("warnings", []):
@@ -185,7 +186,7 @@ def main():
     ap.add_argument("--sites", nargs="*", default=None)
     ap.add_argument("--keywords", nargs="*", default=None, help="only these keywords (match the collector run)")
     ap.add_argument("--accept-location", nargs="*", default=[], metavar="COMPANY",
-                    help="the user confirmed these sites' address is right although it could not be verified")
+                    help="the user confirmed these sites' address is right although it was not verified or changed")
     args = ap.parse_args()
     run_dir = Path(args.run_dir)
 
@@ -201,6 +202,7 @@ def main():
 
     report = Report(sorted({c for c, _ in pairs}))
     check_collector_status(report, status, pairs, set(args.accept_location))
+    mark_accepted(run_dir, [c for c in args.accept_location if c in report.sites])   # later runs compare with it
     check_rows(report, rows, pairs)
     check_drift(report, run_dir, rows)
 

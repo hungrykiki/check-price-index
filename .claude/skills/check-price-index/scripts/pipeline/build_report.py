@@ -7,7 +7,7 @@ data cannot show, and reports what to act on. Layout: knowledge/rules/report_tem
 Reads:  comparison.csv, extracted_prices.csv, and whichever of collect_status.json (daily),
         capture_status.json (weekly) and qa_report.json exist.
 
-Usage: python3 scripts/pipeline/build_report.py <run> [--our-company Sayurbox]
+Usage: python3 scripts/pipeline/build_report.py <run> [--our-company <name>]   (default: the own company in competitors.md)
 """
 import argparse
 import json
@@ -16,7 +16,9 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from lib.config import own_company
 from lib.kvi import read_kvi_list
+from lib.location import first_time
 from lib.schema import read_csv, run_file, save
 
 PARITY_MAX = 105          # index above this is "more than 5% above the cheapest"
@@ -175,7 +177,7 @@ def flags_section(items, extracted, statuses, qa):
         problems += list(qa.get("warnings", []))
     no_index = sorted({i["keyword"] for i in items} - {i["keyword"] for i in items if i["price_index"] != ""})
     if no_index:
-        lines.append("- No index computed (no Sayurbox item, no competitor item, or units that cannot be compared): " + ", ".join(no_index))
+        lines.append("- No index computed (no " + own_company() + " item, no competitor item, or units that cannot be compared): " + ", ".join(no_index))
     lines.append("- Blocked, failed or unverified: " + ("; ".join(dict.fromkeys(" ".join(p.split()) for p in problems)) or "none"))
     return "\n".join(lines)
 
@@ -204,6 +206,10 @@ def render(run_name, items, extracted, statuses, qa, our_company):
     companies = [our_company] + sorted({i["company"] for i in items} - {our_company})
     locations = {c: info.get("location_text") for s in statuses for c, info in s.get("sites", {}).items()}
     location = "; ".join(f"{c}: {' '.join(str(t).split()) or 'not read'}" for c, t in locations.items()) or "not recorded"
+    recorded = {c: t for s in statuses for c, t in first_time(s.get("sites", {})).items()}
+    if recorded:                                  # no earlier reading to compare with: later runs stop if it changes
+        location += ("\n\nDelivery location recorded for the first time (later runs stop if it changes):\n"
+                     + "\n".join(f"- {c}: {t}" for c, t in recorded.items()))
     date = (extracted[0].get("run_date") if extracted else "") or run_name.split("_")[0]
     indexed = [next((i for i in group if i["price_index"] != ""), None) for group in by_keyword.values()]
     add_gated_view([r for r in indexed if r], by_keyword, our_company)
@@ -236,7 +242,7 @@ def load_status(run):
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("run_dir")
-    ap.add_argument("--our-company", default="Sayurbox")
+    ap.add_argument("--our-company", default=own_company())
     args = ap.parse_args()
     run = Path(args.run_dir)
     items = read_csv(run_file(run, "comparison.csv"))

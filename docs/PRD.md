@@ -17,7 +17,7 @@ If a retailer gets a daily, trusted KVI price index across competitors in under 
 ## In scope
 
 - KVI items only (40+), determined manually.
-- One delivery address and user account, logged in and set manually.
+- One delivery address and user account, logged in and set manually. The tool never asks for the address: it records the location each site shows and stops if it changes.
 - Weekly matching run to identify anchor items, plus a daily price check of matched products.
 - Price index, written report and dashboard.
 

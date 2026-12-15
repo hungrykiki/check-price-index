@@ -48,7 +48,9 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from lib.browser import chrome, new_page
+from lib.config import ConfigError, expected_locations, sites
 from lib.extractors import load_extractor, read_site_location
+from lib.location import assess, describe, last_location, print_first_time
 from lib.pricelib import canonical_unit, norm_chip, parse_price, parse_size_range, size_class, to_base
 from lib.schema import run_file, save
 from lib.kvi import read_kvi_list
@@ -63,10 +65,10 @@ ROLES = ("primary", "economy", "backup")       # also the order pins are written
 
 
 # ---------------------------------------------------------------- location
-def check_location(page, site, expect):
-    """Once per site, on a page that shows the address. Returns {"text", "ok"} (ok None = unknown)."""
+def check_location(page, site, label, previous):
+    """Once per site, on a page that shows the address. Returns lib.location.assess's {text, ok, state, previous}."""
     ext = load_extractor(site)
-    return read_site_location(page, ext, expect.get(site.lower())) if ext else {"text": "", "ok": None}
+    return assess(read_site_location(page, ext)["text"] if ext else "", label, previous)
 
 
 # ---------------------------------------------------------------- capture
@@ -151,18 +153,19 @@ def capture_site(cdp, run, site, items, expect, previous):
     with stage(run, "collect", site, "playwright"), chrome(cdp) as browser:
         started = time.time()
         page = new_page(browser)
-        location = check_location(page, site, expect)
+        location = check_location(page, site, expect.get(site.lower()), last_location(site, run.parent, run.name))
         page.close()
-        info.update(location_text=location["text"], location_ok=location["ok"], failures=[])
+        info.pop("location_accepted", None)          # a new reading: an earlier acceptance does not carry over
+        info.update(location_text=location["text"], location_ok=location["ok"], location_state=location["state"],
+                    location_previous=location["previous"], failures=[])
         if location["ok"] is False:
             info["failures"].append({"keyword": "-", "type": "blocked",
                                      "detail": f"location mismatch: '{location['text']}'"})
             print(f"BLOCKED {site}: location mismatch '{location['text']}'. Tell the user; do not change the address.")
             return {"site": site, "raw": raw, "info": info}
         if location["ok"] is None:                   # prices depend on the address: never assume it
-            info["failures"].append({"keyword": "-", "type": "unverified",
-                                     "detail": f"delivery location not verified ('{location['text']}')"})
-            print(f"UNVERIFIED {site}: delivery location not verified ('{location['text']}'). "
+            info["failures"].append({"keyword": "-", "type": "unverified", "detail": describe(info)})
+            print(f"UNVERIFIED {site}: {describe(info)}. "
                   "Ask the user whether the address is right before using this site's results.")
         for key, keyword, query in items:
             tiles, error, kind = search_with_retry(browser, site, query)
@@ -178,7 +181,11 @@ def cmd_capture(args):
     run = Path(args.run_dir)
     run.mkdir(parents=True, exist_ok=True)
     keywords = args.keywords or kvi_keywords()
-    expect = {c.strip().lower(): v.strip().lower() for c, _, v in (e.partition("=") for e in args.expect)}
+    try:
+        expect = expected_locations()
+    except ConfigError as e:
+        sys.exit(str(e))
+    expect.update({c.strip().lower(): v.strip().lower() for c, _, v in (e.partition("=") for e in args.expect)})
     terms = search_terms()
     unknown = [kw for kw in keywords if kw not in terms]
     if unknown:
@@ -207,6 +214,7 @@ def cmd_capture(args):
     kept = [r for r in read_csv(csv_path) if not (r["source"] == "search-tile" and (r["company"], r["keyword"]) in captured)]
     write_csv(csv_path, EXTRACT_COLUMNS, kept + tile_rows(raw, captured))
     print(f"\nraw tiles -> {raw_path}\nstatus    -> {status_path}\nrows      -> {csv_path}")
+    print_first_time(status)
 
 
 # ---------------------------------------------------------------- read product pages
@@ -466,11 +474,11 @@ def main():
     sub = ap.add_subparsers(dest="cmd", required=True)
     c = sub.add_parser("capture")
     c.add_argument("run_dir")
-    c.add_argument("--sites", nargs="*", default=["Sayurbox", "Segari", "Astro"])
+    c.add_argument("--sites", nargs="*", default=sites())
     c.add_argument("--keywords", nargs="*", default=None, help="default: every keyword in knowledge/config/kvi_list.md")
     c.add_argument("--extra", nargs="*", default=[], metavar="SITE=QUERY@KEYWORD")
     c.add_argument("--expect", nargs="*", default=[], metavar="COMPANY=TEXT",
-                   help="override a site's expected location label for this run")
+                   help="an expected location label for this run, over knowledge/config/local_settings.json")
     c.add_argument("--cdp", default=DEFAULT_CDP)
     r = sub.add_parser("read")
     r.add_argument("run_dir")

@@ -15,7 +15,6 @@ from urllib.parse import quote_plus
 from lib.pricelib import jsonld_product, parse_price
 from lib.search import strip_query, wait_for_results
 
-EXPECTED_LOCATION = None   # a lowercase part of your saved address (e.g. its district); personal, so not in git. None: the check reports "unverified" and asks
 LOCATION_URL = "https://www.astronauts.id/"    # the address is in the home page header, not on product pages
 SEARCH_URL = "https://www.astronauts.id/search?q={query}&source=homepage"   # weekly search
 BLOCKED_TEXT = []

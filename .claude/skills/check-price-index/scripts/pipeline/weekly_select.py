@@ -20,12 +20,13 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from lib.pricelib import parse_size_range, to_base, unit_price
 from lib.schema import KVI_LIST, TRACKED_SKUS, read_csv, run_file, save
+from lib.config import sites, url_prefixes
 from lib.kvi import read_kvi_list
 from lib.search import strip_query
 
-SITES = ["Sayurbox", "Segari", "Astro"]
+SITES = sites()                  # knowledge/config/competitors.md, in table order
 ROLES = ("primary", "economy", "backup")
-SITE_DOMAINS = {"Sayurbox": "www.sayurbox.com/product/", "Segari": "segari.id/p/", "Astro": "www.astronauts.id/p/"}
+SITE_DOMAINS = url_prefixes()   # {company: product URL prefix without the scheme}
 ECONOMY_MARKERS = ("ekonomis", "value", "hemat")
 SINGLE_SIZE_SLACK = 0.2          # a spec that names one size ("500 g") accepts +/- 20%
 SELECTION_COLUMNS = ["company", "keyword", "role", "product_url", "chip_label", "spec", "selection_reason", "confidence"]

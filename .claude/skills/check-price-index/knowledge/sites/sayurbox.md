@@ -25,7 +25,7 @@ Checked 2026-10-05.
 - `SETTLE_MS = 0`: `extract()` waits for the name and a stable price block itself.
 
 **Location**
-- Read on the home page (`LOCATION_URL`); the header reads "Dikirim ... ke <label>". `EXPECTED_LOCATION` is your own address label, lowercase (personal: kept out of git).
+- Read on the home page (`LOCATION_URL`); the header reads "Dikirim ... ke <label>". The run compares it with the last accepted reading ("Hari ini" or "Besok" is ignored). An optional expected label goes in `knowledge/config/local_settings.json` (personal: kept out of git), lowercase.
 - The address line appears 2 to 6 seconds after the header; until then it is reported as unknown. Product pages have no address widget.
 
 ## History
@@ -193,12 +193,12 @@ Checked 2026-10-05.
     reads "Cari lebih banyak di Besok... / Dikirim Besok / ke Rumah <name> / 18" for the
     address currently saved in the user's Chrome (their own label); nothing was
     changed or entered here. So location_text is normally None on product pages and
-    collect_pinned's EXPECTED_LOCATION comparison is inert for this site
+    collect_pinned's location check is inert for this site
     (location_ok = null); the selector is kept so a wrong address is still caught if
     Sayurbox ever puts the widget on the PDP.
     The address line inside the picker is fetched ASYNCHRONOUSLY: for the first ~2-6 s the
     element renders only the delivery day ("Dikirim Besok") and no address. Returning that
-    half-rendered text would make EXPECTED_LOCATION miss and mark the whole site "blocked",
+    half-rendered text would make the location check miss and mark the whole site "blocked",
     so _location() returns the text only once the "ke <address>" line is present and
     returns None otherwise (None = unknown = check skipped, which is the safe direction).
   - Listing pages render only a handful of tiles at a time (virtualised list; scrolling

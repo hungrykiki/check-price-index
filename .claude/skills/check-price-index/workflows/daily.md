@@ -24,7 +24,7 @@ Read `$RUN/2_qa/qa_report.json` and act per site:
 - `pass`: continue.
 - `layout`: repair the site in `REPAIR-EXTRACT` mode ("Repairing a site" below). If the repair is not accepted, read that site by hand (`workflows/fallback.md`, "Daily").
 - `blocked` (login prompt, CAPTCHA, block or wrong location): stop for that site and tell the user. Do not retry or work around it.
-- `unverified` (the delivery location could not be read): stop and ask the user whether that site's address is right. Prices depend on it. If they confirm it, re-run QA with `--accept-location <Company>` (or `daily_run.py --accept-location <Company>`); the report then lists the site as accepted without verification. If they do not, treat it as `blocked`.
+- `unverified` (the delivery location could not be read, or it changed since the last accepted reading): stop, show the user the old and the new text, and ask whether that site's address is right. Prices depend on it. If they confirm it, re-run QA with `--accept-location <Company>` (or `daily_run.py --accept-location <Company>`); the report then lists the site as accepted, and later runs compare with the new reading. If they do not, treat it as `blocked`.
 - `drift`: tell the user and ask before continuing.
 - `build` (no extractor yet): do not build one. Tell the user and read that site by hand (`workflows/fallback.md`, "Daily").
 
@@ -39,7 +39,7 @@ Repairs are expensive: the agent runs on the most capable model. Every call is b
 5. `python3 scripts/tools/log_repair.py finish $RUN <Company> --mode <repair-extract|repair-search> --failure "<the failure>" --attempts <N> --outcome <accepted|rolled_back|not_a_layout_change|stopped> [--tokens <N>]`, copying the agent's closing MODE, OUTCOME and ATTEMPTS lines. Pass `--tokens` when the agent's result reports its usage. If your own check in step 4 failed, the outcome is `rolled_back`: restore the backup the agent made.
 
 ## What the collector checks
-- **Location**, once per site, on a page that shows it, with one reload if the header is slow. A mismatch is `blocked`; a location that cannot be read, or a site with no expected label, is `unverified`. `--expect "Company=text"` overrides the expected label for one run.
+- **Location**, once per site, on a page that shows it, with one reload if the header is slow. With an expected label in `knowledge/config/local_settings.json`, the location must contain it: a mismatch is `blocked`. Without one, it must read the same as the last accepted reading in an earlier run (delivery-time words such as "Besok" or "10 - 30 Menit Tiba" are ignored): a change is `unverified`; the first reading passes, is recorded, and is listed under "Delivery location recorded for the first time". A location that cannot be read is `unverified`. `--expect "Company=text"` sets a label for one run.
 - **The pin chain:** the primary first, then the backups. A page is accepted only if its name matches the pin, the pinned chip is the selected one, and the pinned pack size lies inside the size the page states. Otherwise it is a `mismatch` and the next pin is tried.
 - **Economy pins** are read on every run with no backup; one that cannot be read is only a warning.
 - **Retries:** a page load or an empty read is retried once.

@@ -22,6 +22,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from lib import history
+from lib.config import own_company
 from lib.kvi import read_kvi_list
 from lib.schema import KVI_LIST, RUNS_DIR
 from pipeline.compute_index import build_items, index_keyword, is_economy, regular_index, shopper_price
@@ -35,7 +36,7 @@ DETAIL_DAYS = 90                      # item detail is kept for the last 90 days
 HISTORY_MONTHS = 13                   # the page carries this many calendar months, the latest included: the most any view
                                       # shows (12 months in the WBR) plus one, so the first month still has its change.
                                       # history.db and the run folders keep everything.
-OUR_COMPANY = "Sayurbox"
+OUR_COMPANY = own_company()           # knowledge/config/competitors.md
 
 
 def kvi_table(path=KVI_LIST):

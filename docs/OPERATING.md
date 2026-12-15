@@ -16,7 +16,9 @@ Script commands below run from `.claude/skills/check-price-index/`; other paths 
 3. Install Python 3 and Playwright: `pip install -r requirements.txt`.
 4. Install jq (macOS: `brew install jq`). The hook in `.claude/settings.json` uses it to ask you before any command that writes the pins; without jq it cannot tell which commands write the pins, so it asks before every shell command.
 
-Keep that Chrome window open whenever you run a check. Until each site has an expected location set, every run reports that site's location as `unverified` and asks you to confirm the address.
+Keep that Chrome window open whenever you run a check.
+
+**The delivery location.** The tool never asks for your address. Each run reads the delivery location each site shows and compares it with the last reading you accepted; the delivery time next to it ("Besok", "10 - 30 Menit Tiba") is ignored. The first run records it and lists it under "Delivery location recorded for the first time", in the terminal and in the report: check it once. After that, a site whose location changes stops the run and shows you the old and the new text. Optionally, set a label each site's location must contain: copy `knowledge/config/local_settings.example.json` to `knowledge/config/local_settings.json` (kept out of git) and fill in `expected_location`. Segari shows only the name of the saved address ("Rumah"), not the address itself, so if the address behind the same name changes, the check does not catch it.
 
 ## Run it
 Start Claude Code from the repository root, then type one of:
@@ -52,7 +54,7 @@ A run stops and asks you when something needs a person. The usual cases:
 | Message | What to do |
 |---|---|
 | Cannot reach Chrome at localhost:9222 | Start Chrome with the command under Setup |
-| A site's location is `unverified` or `blocked` | Check the delivery address on that site in your Chrome. If it is right, tell Claude to continue with that site accepted |
+| A site's location is `unverified` (not read, or changed: the old and new text are shown) or `blocked` (does not contain your label) | Check the delivery address on that site in your Chrome. If it is right, tell Claude to continue with that site accepted; later runs then compare with the new reading |
 | Login prompt, CAPTCHA or bot check | Log in again or try later. The tool never works around it |
 | A site's layout or search changed | Claude repairs it with a repair agent (at most twice a week per site), then reruns |
 | A pinned item no longer matches or is out of stock | A backup item is used; run weekly to choose a new one |
@@ -64,7 +66,9 @@ A run stops and asks you when something needs a person. The usual cases:
 
 ## What you can change
 - **Which KVIs are tracked, and what counts as comparable** (variant, pack size, acceptable fallbacks): `knowledge/config/kvi_list.md`. Each row also sets the search term and where the KVI sits on the dashboard (department, then CDT group). Add rows freely; never rename a KVI id, because the pins and the price history key on it. A new KVI gets its items at the next weekly run.
-- **Which competitors:** `knowledge/config/competitors.md`.
+- **Which companies are compared, and which is yours:** `knowledge/config/competitors.md`, one row per company with its product URL prefix and an own-company flag. Every script reads it. A new company also needs its code in `scripts/sites/<company>.py`, which is built only when you ask.
+- **Your personal settings:** `knowledge/config/local_settings.json` (optional, kept out of git; start from `local_settings.example.json`): an expected delivery-location label per site. A file that is not valid JSON stops the run with a message saying how to fix it.
+- **Where the dashboard starts:** `SHOW_FROM` in `scripts/tools/build_dashboard.py` (default 2026-10-09: earlier runs used a different KVI list), or `--since` for one build. `EARLY_BEFORE` (2026-10-05) tags runs collected by an earlier version of the tool. Both only matter for history from before those dates; leave them as they are for a new setup.
 
 Check each site's terms of use on automated access.
 

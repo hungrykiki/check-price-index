@@ -23,6 +23,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from lib.pricelib import unit_price
+from lib.config import own_company
 from lib.schema import read_csv, write_csv
 
 OUTPUT_COLUMNS = [
@@ -150,7 +151,7 @@ def print_summary(summary, warnings, out_path, n_rows, regular=()):
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("input")
-    ap.add_argument("--our-company", default="Sayurbox")
+    ap.add_argument("--our-company", default=own_company(), help="default: the own company in competitors.md")
     ap.add_argument("--out", default="comparison.csv")
     ap.add_argument("--weight-basis", type=float, default=100, help="grams per unit price (default 100)")
     ap.add_argument("--volume-basis", type=float, default=100, help="ml per unit price (default 100)")

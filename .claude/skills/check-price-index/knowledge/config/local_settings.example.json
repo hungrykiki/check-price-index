@@ -1,0 +1,8 @@
+{
+  "_about": "Optional, personal settings. Copy this file to local_settings.json (kept out of git) and edit it there. expected_location: a lowercase part of the delivery location each site shows when your address is right. Leave a label empty and that site is checked for changes instead: its first reading is recorded, and a run stops if it later reads differently.",
+  "expected_location": {
+    "Sayurbox": "",
+    "Segari": "",
+    "Astro": ""
+  }
+}

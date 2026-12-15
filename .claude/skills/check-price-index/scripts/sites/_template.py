@@ -32,7 +32,6 @@ keep this docstring to the contract above. The agent keeps that file current, wi
 """
 from lib.pricelib import jsonld_product, parse_price
 
-EXPECTED_LOCATION = None      # lowercase substring of the header text when the address is right
 SEARCH_URL = None             # the site's search page with {query}, e.g. "https://site/search?q={query}"
 LOCATION_URL = None           # a page that shows the delivery address (PDPs often do not); with
                               # read_location(page) below, collect_pinned checks it once per site

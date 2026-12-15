@@ -9,7 +9,7 @@ python3 scripts/pipeline/weekly_run.py --run $RUN [...]                         
 
 ## 1. Capture (script)
 The first call searches every keyword on every site (each site's own search URL, default sort, never sorted by price), keeps 12 organic tiles per search, and reads the Sayurbox pack options. It stops before the selection if:
-- **a site is blocked or its location is unverified:** ask the user. If they confirm the address, run again with `--accept-location <Company>`.
+- **a site is blocked, or its location is unverified or changed:** ask the user, showing the old and the new text. If they confirm the address, run again with `--accept-location <Company>`.
 - **a search failed with type `layout`:** the site's search page changed. Repair it in `REPAIR-SEARCH` mode (`workflows/daily.md`, "Repairing a site"), then run again with `--recapture --sites <Company> --keywords <failed keywords>`.
 - **a search failed to load** (network or browser): run again with `--recapture` for those keywords.
 

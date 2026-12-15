@@ -59,7 +59,7 @@ STATE: tracked_skus.csv (the pins, in git) · runs/<date>_<n>/ (one folder per r
 | Site adapters (`scripts/sites/`) | One file per competitor returns name, price, list price, pack size, stock, chip and promo terms | One contract, one implementation per site: a site change touches one file |
 | Shared library (`scripts/lib/`) | Price and size parsing, units, columns, the browser connection, stage timing | Every script agrees on what "500 g" or "Rp12.500" means |
 | Browser | The scripts attach to my logged-in Chrome over the debugging port | Safety by capability: there is no login or address code to misuse |
-| Knowledge (`knowledge/`) | `config/` is mine (KVIs, spec hints, pins), `rules/` is policy, `sites/` is what was learned about each site | Split by owner and rate of change; each step reads only what it needs |
+| Knowledge (`knowledge/`) | `config/` is mine (KVIs, spec hints, pins, the companies compared; personal settings stay in a file out of git), `rules/` is policy, `sites/` is what was learned about each site | Split by owner and rate of change; each step reads only what it needs |
 | Repair agent (`site-extractor`) | Fixes one site's adapter when its product pages or its weekly search changed | A bounded autonomous loop: backup, at most 2 attempts, acceptance tests (the orchestrator re-runs them), rollback; at most 2 repairs per site a week, each logged with its cost |
 | Quality gates | Checks every read (name, chip, pack size against the page, a second price read) and every SKU against its own history, then routes each failure type | Fail visibly; never a plausible wrong number |
 | Me | Set the address and logins, confirm the weekly selection, decide on blocked, unverified or drifting sites | A person approves every change to saved data; Claude Code asks me before any command that writes the pins |
@@ -101,7 +101,7 @@ The architectural choices: for each, the options I had, what I chose, why, the t
 
 ### 5. How results are trusted
 - **What is checked**, in the order a run reaches it (check, then what happens when it fails):
-  - **Start of every run:** the delivery location must match the expected label. Otherwise the run stops and asks me.
+  - **Start of every run:** the delivery location each site shows must read the same as the last reading I accepted (delivery-time words ignored), or contain my label if I set one. The first reading is recorded and shown to me. A change, or a location that cannot be read, stops the run and shows me the old and the new text; a label mismatch blocks the site.
   - **Weekly search:** every search must return tiles with names and prices. Otherwise the repair agent fixes the search.
   - **Weekly selection:** the picks are validated (format, URL, roles, size band, stock). Errors stop the run; warnings go into the confirmation.
   - **Weekly confirmation:** I review the week's changes on the confirmation page, and Claude Code asks me before any command that writes the pins.
@@ -130,7 +130,7 @@ The architectural choices: for each, the options I had, what I chose, why, the t
 
 ### 8. What I chose not to build
 
-- **No automatic login or address changes.** Prices depend on the delivery address, so every site must use the same one. Entering credentials adds risk, and I know which address is right. The tool checks the location and stops a site on a mismatch.
+- **No automatic login or address changes.** Prices depend on the delivery address, so every site must use the same one. Entering credentials adds risk, and I know which address is right. The tool never asks for the address: it records the location each site shows and stops a site when it changes.
 - **No autonomous pin writes.** The pins decide what every later run compares. Fully automating the choice would need data on how shoppers see the assortment (a Customer Decision Tree: which items they treat as substitutes). Without it, the hints in `knowledge/config/kvi_list.md` are my hand-made stand-in, and a person confirms the selection. All KVIs are price sensitive by definition, so the question is which item best represents each one.
 - **No extractor is built automatically.** A new site gets one only when I ask and after it has been checked by hand, so an unreviewed parser never enters the daily path.
 

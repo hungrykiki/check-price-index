@@ -22,7 +22,8 @@ Checked 2026-10-05.
 - Gated promos: `extract()` opens "Lihat S&K" and returns `gate_text` and `gate_min_spend`.
 
 **Location**
-- Read on `https://segari.id/products` (`LOCATION_URL`); product pages have no header. `EXPECTED_LOCATION` is your own address label, lowercase (personal: kept out of git), as the header shows it (for example `dikirim ke rumah`).
+- Read on `https://segari.id/products` (`LOCATION_URL`); product pages have no header. The run compares it with the last accepted reading (the delivery time after the label is ignored). An optional expected label goes in `knowledge/config/local_settings.json` (personal: kept out of git), lowercase, as the header shows it (for example `dikirim ke rumah`).
+- Known limit: the header shows only the name of the saved address ("Rumah"), not the address itself, so if the address behind the same name changes, the check does not catch it. An expected label does not help either, because the name stays the same.
 - On 2026-10-05 the weekly capture once read it as empty, so that run's location was unverified.
 
 ## History
@@ -82,7 +83,7 @@ Checked 2026-10-05.
     everyday price_final.
   - The PDP has NO delivery-address header at all (the address bar only exists on
     /, /products and /search). location_text is therefore normally None on product
-    pages, which makes collect_pinned's EXPECTED_LOCATION comparison inert for this
+    pages, which makes collect_pinned's location check inert for this
     site - the selector is kept in case Segari adds the header to the PDP.
     Header wording on listing pages: "Dikirim ke <label>" + ETA, e.g.
     "Dikirim ke Supermarket / Hari ini 25-45 Menit Tiba".
@@ -108,4 +109,4 @@ Checked 2026-10-05.
   - Pack size is exposed as SELECTORS["pack_size"] for callers that want it; extract()
     deliberately returns name exactly as displayed and does not splice the size in.
 
-- Location label (confirmed by the user 2026-10-04): the saved address shows "Dikirim ke <label>"; `EXPECTED_LOCATION` is that label, lowercase. Earlier notes saying "Supermarket" are from a previously saved address.
+- Location label (confirmed by the user 2026-10-04): the saved address shows "Dikirim ke <label>"; an expected label for this site is that label, lowercase. Earlier notes saying "Supermarket" are from a previously saved address.

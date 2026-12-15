@@ -32,7 +32,7 @@ Use the mode the user names. Either mode can be limited to named keywords. If a 
 
 ## End every run
 `daily_run.py` and `weekly_run.py` do steps 1 and 2 themselves. After a stop, run them by hand and log each with `python3 scripts/tools/log_stage.py $RUN <compute|report> - - start|end`.
-1. **Compute:** `python3 scripts/pipeline/compute_index.py $RUN/extracted_prices.csv --our-company Sayurbox --out $RUN/comparison.csv`. Resolve any warning other than "no selected Sayurbox item" before reporting: fix the pack size in the CSV, or exclude the keyword. Options: `--weight-basis 1000` (per kg), `--volume-basis`, `--include-us-in-lowest`, `--exclude-economy` (regular items only, both sides).
+1. **Compute:** `python3 scripts/pipeline/compute_index.py $RUN/extracted_prices.csv --out $RUN/comparison.csv` (the own company, Sayurbox, comes from `knowledge/config/competitors.md`). Resolve any warning other than "no selected Sayurbox item" before reporting: fix the pack size in the CSV, or exclude the keyword. Options: `--weight-basis 1000` (per kg), `--volume-basis`, `--include-us-in-lowest`, `--exclude-economy` (regular items only, both sides).
 2. **Report:** `python3 scripts/pipeline/build_report.py $RUN` writes `$RUN/report.md`.
 3. **Lead:** add the lead under the title, following "The lead" in `knowledge/rules/report_template.md`.
 4. **Dashboard:** `python3 scripts/tools/build_dashboard.py --load $RUN`. It adds the run to `history.db` and rebuilds `projects/check-price-index/dashboard.html`. The drivers already do this when they finish. The lead stays in `report.md`; the dashboard does not show it (its summary is built from the numbers).
@@ -48,3 +48,4 @@ Read a file only at the step that needs it.
 | Filling `extracted_prices.csv` by hand | `knowledge/rules/extraction_schema.md` |
 | How a site's search or product page behaves | `knowledge/sites/<site>.md`, section "Current behavior" |
 | Repairing a site (daily or weekly) | `workflows/daily.md`, "Repairing a site" |
+| Which sites are compared, and the own company | `knowledge/config/competitors.md` |

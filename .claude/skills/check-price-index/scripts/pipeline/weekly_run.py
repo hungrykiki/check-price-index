@@ -27,13 +27,14 @@ from pathlib import Path
 PIPELINE = Path(__file__).resolve().parent
 sys.path.insert(0, str(PIPELINE.parent))
 sys.path.insert(0, str(PIPELINE.parent / "tools"))
+from lib.config import own_company, sites
+from lib.location import mark_accepted
 from lib.runlog import log_stage
 from lib.schema import RUNS_DIR, TRACKED_SKUS, read_csv, run_file, save
 from new_run import next_run_id
 from pipeline.weekly_select import chip_candidates, candidates_md, confirm_md, kvi_specs, load, validate
 
 STOPPED = 3
-SITES = ["Sayurbox", "Segari", "Astro"]
 
 
 def run(script, *args, capture=False):
@@ -89,8 +90,8 @@ def capture_gate(status, accepted):
             elif f["type"] == "failed":
                 retry.append(what)
     if people:
-        stop("ask the user (blocked or unverified delivery location). If they confirm the address, re-run with "
-             "--accept-location <Company>.", *people)
+        stop("ask the user (blocked, unverified or changed delivery location; show them the old and new text). If they "
+             "confirm the address, re-run with --accept-location <Company>.", *people)
     if repairs:
         stop("a site's search changed: repair it (REPAIR-SEARCH, workflows/daily.md 'Repairing a site'), then re-run "
              "with --recapture --sites <Company> --keywords <failed keywords>.", *repairs)
@@ -108,12 +109,12 @@ def update_dashboard(run_dir):
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--run", default=None, help="an existing run folder (default: create the next one for today)")
-    ap.add_argument("--sites", nargs="*", default=SITES)
+    ap.add_argument("--sites", nargs="*", default=sites())
     ap.add_argument("--keywords", nargs="*", default=None)
     ap.add_argument("--extra", nargs="*", default=[], metavar="SITE=QUERY@KEYWORD")
     ap.add_argument("--recapture", action="store_true", help="run the searches again (for --sites/--keywords)")
     ap.add_argument("--accept-location", nargs="*", default=[], metavar="COMPANY",
-                    help="the user confirmed these sites' address although it could not be verified")
+                    help="the user confirmed these sites' address although it was not verified or changed")
     ap.add_argument("--confirmed", action="store_true", help="the user confirmed confirm.md: write the pins")
     ap.add_argument("--fresh", action="store_true", help="read every product page again, reusing no earlier reading")
     ap.add_argument("--tracked", default=str(TRACKED_SKUS), help="the pins file (default: knowledge/config/tracked_skus.csv)")
@@ -142,6 +143,7 @@ def main():
             sys.exit(code)
     raw, status, _ = load(run_dir)
     capture_gate(status, set(args.accept_location))
+    mark_accepted(run_dir, [s for s in args.accept_location if s in status])   # later runs compare with it
     cached = json.loads(files["chips.json"].read_text()) if files["chips.json"].exists() else {}
     missing = pages_to_read(chip_candidates(raw, tracked), cached)
     if missing:                                      # only pages not read yet in this run (an extra search adds a few)
@@ -187,7 +189,7 @@ def main():
     if code:
         sys.exit(code)
     log_stage(run_dir, "compute", "-", "-", "start")
-    code, out = run("compute_index.py", run_file(run_dir, "extracted_prices.csv"), "--our-company", "Sayurbox",
+    code, out = run("compute_index.py", run_file(run_dir, "extracted_prices.csv"), "--our-company", own_company(),
                     "--out", run_file(run_dir, "comparison.csv"), capture=True)
     log_stage(run_dir, "compute", "-", "-", "end")
     if code:

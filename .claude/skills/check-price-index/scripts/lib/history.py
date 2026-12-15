@@ -18,11 +18,12 @@ import sqlite3
 import time
 from pathlib import Path
 
+from lib.config import sites
 from lib.kvi import current_id
 from lib.schema import EXTRACT_COLUMNS, RUNS_DIR, read_csv, run_file
 
 HISTORY_DB = RUNS_DIR.parent / "history.db"
-SITES = ("Sayurbox", "Segari", "Astro")
+SITES = tuple(sites())            # a run is complete when it read every company in competitors.md
 PRICE_COLUMNS = [c for c in EXTRACT_COLUMNS if c != "run_date"]
 
 
@@ -83,7 +84,8 @@ def run_locations(run_dir):
         if path.exists():
             for company, info in sites_of(json.loads(path.read_text(encoding="utf-8"))).items():
                 if isinstance(info, dict) and "location_ok" in info:
-                    out[company] = out.get(company, True) and bool(info["location_ok"])
+                    ok = bool(info["location_ok"]) or bool(info.get("location_accepted"))   # accepted by the user
+                    out[company] = out.get(company, True) and ok
     return out
 
 

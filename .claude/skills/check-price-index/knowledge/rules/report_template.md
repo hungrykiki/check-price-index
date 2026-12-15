@@ -4,7 +4,7 @@
 
 ```
 # Competitor Price Benchmark: <run id>
-Run date, delivery location per site, competitors covered, index definition (gated promos count)
+Run date, delivery location per site (and any recorded for the first time), competitors covered, index definition (gated promos count)
 
 ## Summary
 Average index (gated promos counted), regular items only (same), and without gated promos; counts: cheapest
